@@ -2,6 +2,12 @@
 
 return [
 
+    'better_stack' => [
+        'logs_url' => env('BETTER_STACK_LOGS_URL'),
+        'source_token' => env('BETTER_STACK_SOURCE_TOKEN'),
+        'heartbeat_url' => env('BETTER_STACK_HEARTBEAT_URL'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Third Party Services

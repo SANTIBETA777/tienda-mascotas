@@ -12,6 +12,7 @@ use Dedoc\Scramble\Configuration\ParametersExtractors;
 use Dedoc\Scramble\Scramble;
 use Dedoc\Scramble\Support\OperationExtensions\ParameterExtractor\ValidateCallParametersExtractor;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
@@ -24,7 +25,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if ($this->app->isProduction()) {
+            $this->app['config']->set([
+                'app.debug' => false,
+                'session.secure' => true,
+            ]);
+        }
     }
 
     /**
@@ -32,9 +38,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if ($proxies = config('app.trusted_proxies')) {
+            TrustProxies::at($proxies);
+        }
+
         Gate::policy(Categoria::class, CatalogoPolicy::class);
         Gate::policy(Producto::class, CatalogoPolicy::class);
         Gate::define('registerApiUsers', fn (User $user): bool => $user->isAdministrator());
+        Gate::define('registerWebUsers', fn (?User $user): bool => app()->environment(['local', 'testing'])
+            && config('auth.demo_registration') === true);
         Gate::define('viewApiDocs', fn (User $user): bool => $user->isAdministrator());
 
         Scramble::configure()

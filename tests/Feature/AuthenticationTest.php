@@ -33,16 +33,18 @@ class AuthenticationTest extends TestCase
 
     public function test_rejects_registration_with_a_duplicate_email(): void
     {
+        $initialUsers = User::count();
         User::factory()->create(['email' => self::EMAIL]);
 
         $this->register()->assertUnprocessable()->assertJsonValidationErrors('email');
 
-        $this->assertDatabaseCount('users', 2);
+        $this->assertDatabaseCount('users', $initialUsers + 2);
         $this->assertDatabaseCount('personal_access_tokens', 0);
     }
 
     public function test_rejects_invalid_registration_data(): void
     {
+        $initialUsers = User::count();
         $this->authenticateAdministrator();
 
         $this->postJson('/api/v1/register', [
@@ -51,7 +53,7 @@ class AuthenticationTest extends TestCase
             'password_confirmation' => 'different',
         ])->assertUnprocessable()->assertJsonValidationErrors(['name', 'email', 'password']);
 
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('users', $initialUsers + 1);
     }
 
     public function test_stores_the_password_as_a_hash(): void
@@ -253,11 +255,12 @@ class AuthenticationTest extends TestCase
 
     public function test_api_registration_rejects_guests_and_employees(): void
     {
+        $initialUsers = User::count();
         $this->postJson('/api/v1/register')->assertUnauthorized();
 
         Sanctum::actingAs(User::factory()->create());
         $this->postJson('/api/v1/register')->assertForbidden();
-        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseCount('users', $initialUsers + 1);
     }
 
     private function sendTokenRequest(string $method, string $path, string $token): TestResponse

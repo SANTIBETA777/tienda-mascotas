@@ -27,6 +27,10 @@ class ProductoController extends Controller
         $query = Producto::query()->with('categoria');
         $filters = $request->validated();
 
+        if (isset($filters['categoria_id'])) {
+            $query->where('categoria_id', $filters['categoria_id']);
+        }
+
         if (isset($filters['tipo_mascota'])) {
             $query->whereHas('categoria', fn (Builder $categoria) => $categoria
                 ->where('tipo_mascota', $filters['tipo_mascota']));

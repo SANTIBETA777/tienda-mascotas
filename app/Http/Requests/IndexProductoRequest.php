@@ -15,6 +15,7 @@ class IndexProductoRequest extends CatalogoIndexRequest
     {
         return [
             ...parent::rules(),
+            'categoria_id' => ['sometimes', 'required', 'integer', 'min:1'],
             'tipo_mascota' => ['sometimes', 'required', 'string', 'max:100'],
             'marca' => ['sometimes', 'required', 'string', 'max:100'],
             'disponible' => ['bail', 'sometimes', 'required', 'string', Rule::in(['true', 'false', '1', '0'])],

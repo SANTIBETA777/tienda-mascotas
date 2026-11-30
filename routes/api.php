@@ -6,12 +6,13 @@ use App\Http\Controllers\Api\V1\MovimientoInventarioController;
 use App\Http\Controllers\Api\V1\ProductoController;
 use App\Http\Controllers\Api\V1\RecursosMascotasController;
 use App\Http\Controllers\Api\V1\ResumenController;
+use App\Http\Middleware\LogApiRequests;
 use App\Models\Categoria;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
 use Illuminate\Support\Facades\Route;
 
-Route::prefix('v1')->group(function () {
+Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
     Route::controller(AuthController::class)->group(function () {
         Route::middleware('throttle:auth-public')->group(function () {
             Route::post('/login', 'login');

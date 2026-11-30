@@ -10,7 +10,10 @@
         "dedoc/scramble": "0.13.55",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
-        "laravel/tinker": "^3.0"
+        "laravel/tinker": "^3.0",
+        "league/flysystem-aws-s3-v3": "^3.35",
+        "resend/resend-php": "^1.19",
+        "sentry/sentry-laravel": "^4.31"
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",

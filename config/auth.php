@@ -4,6 +4,8 @@ use App\Models\User;
 
 return [
 
+    'demo_registration' => env('DEMO_WEB_REGISTRATION', false),
+
     /*
     |--------------------------------------------------------------------------
     | Authentication Defaults

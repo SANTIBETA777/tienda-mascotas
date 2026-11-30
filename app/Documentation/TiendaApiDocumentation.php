@@ -39,7 +39,7 @@ class TiendaApiDocumentation implements DocumentTransformer
     ];
 
     private const OPERACIONES = [
-        'auth.register' => ['Registrar un empleado', 'Solo administrador. Crea una cuenta de empleado y emite su primer token. El autorregistro está disponible en /register por web. Límite de cinco solicitudes por minuto por IP.'],
+        'auth.register' => ['Registrar un empleado', 'Solo administrador. Crea una cuenta de empleado y emite su primer token. Límite de cinco solicitudes por minuto por IP.'],
         'auth.login' => ['Iniciar sesión', 'Verifica las credenciales y emite un token Bearer de 24 horas con el nombre del dispositivo. Las credenciales incorrectas devuelven 422. Límite de cinco solicitudes por minuto por IP.'],
         'auth.me' => ['Consultar mi perfil', 'Devuelve el perfil y el rol del usuario del token. Comparte el límite de 60 solicitudes por minuto por usuario con /user y /logout.'],
         'auth.user' => ['Consultar mi perfil mediante el alias', 'Alias protegido de GET /me. Devuelve el perfil y el rol del usuario.'],
@@ -251,6 +251,7 @@ class TiendaApiDocumentation implements DocumentTransformer
             'per_page' => ['Cantidad de registros por página.', $defaultPerPage, $defaultPerPage],
             'tipo_mascota' => ['Tipo de mascota de la categoría. Coincidencia exacta según la colación MySQL.', 'perro', null],
             'marca' => ['Marca del producto. Coincidencia exacta según la colación MySQL.', 'Purina', null],
+            'categoria_id' => ['Identificador de la categoría del producto.', 1, null],
             'disponible' => ['true o 1 selecciona stock mayor que cero. false o 0 selecciona agotados. Si se omite, incluye ambos estados.', 'true', null],
             'categoria' => ['Identificador de la categoría.', 1, null],
             'producto' => ['Identificador del producto.', 42, null],
@@ -445,8 +446,7 @@ class TiendaApiDocumentation implements DocumentTransformer
         $schema = Schema::fromType((new ObjectType)
             ->addProperty('data', $data)->addProperty('errores', $errores)->setRequired(['data', 'errores']));
 
-        $operation->responses = array_values(array_filter($operation->responses, fn ($response): bool =>
-            ! $response instanceof Response || ! in_array((int) $response->code, [200, 503], true)));
+        $operation->responses = array_values(array_filter($operation->responses, fn ($response): bool => ! $response instanceof Response || ! in_array((int) $response->code, [200, 503], true)));
 
         $operation->addResponse(Response::make(200)->setDescription('Al menos un proveedor disponible.')
             ->addContent('application/json', new MediaType(schema: $schema, example: [

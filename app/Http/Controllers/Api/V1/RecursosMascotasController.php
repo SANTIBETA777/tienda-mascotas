@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Services\RecursosMascotas;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 
 class RecursosMascotasController extends Controller
 {
+    #[Response(status: 200, type: 'array{data: array{dog_ceo: list<array{raza: string, subrazas: list<string>}>|null, cataas: array{id: string, url: string, etiquetas: list<string>}|null}, errores: object}')]
+    #[Response(status: 503, type: 'array{data: array{dog_ceo: null, cataas: null}, errores: object}')]
     public function __invoke(RecursosMascotas $recursos): JsonResponse
     {
         $data = [

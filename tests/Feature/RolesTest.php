@@ -16,6 +16,7 @@ class RolesTest extends TestCase
 
     public function test_breeze_serves_registration_and_login_and_shares_the_mobile_user(): void
     {
+        config(['auth.demo_registration' => true]);
         $this->get('/register')->assertOk()->assertSee('password_confirmation');
         $this->get('/login')->assertOk()->assertSee('email');
 
@@ -88,6 +89,10 @@ class RolesTest extends TestCase
 
     public function test_demo_seeder_creates_both_roles_with_interactively_supplied_passwords(): void
     {
+        foreach (User::whereIn('email', ['administrador@example.test', 'empleado@example.test'])->get() as $existingDemoUser) {
+            $existingDemoUser->update(['email' => Str::uuid().'@example.test']);
+        }
+
         $this->artisan('db:seed', ['--class' => DemoUsersSeeder::class])
             ->expectsQuestion('Contraseña para el rol administrador', Str::random(24))
             ->expectsQuestion('Contraseña para el rol empleado', Str::random(24))
