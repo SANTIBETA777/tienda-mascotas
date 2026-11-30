@@ -1,0 +1,34 @@
+meta {
+  name: Registrar entrada de inventario
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{base_url}}/api/v1/movimientos-inventario
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "producto_id": {{producto_id}},
+    "tipo": "entrada",
+    "cantidad": 10,
+    "motivo": "Entrada de demostración"
+  }
+}
+
+tests {
+  test("Devuelve HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

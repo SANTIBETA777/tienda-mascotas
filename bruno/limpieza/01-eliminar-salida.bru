@@ -1,0 +1,25 @@
+meta {
+  name: Eliminar la salida de demostración y revertir su efecto
+  type: http
+  seq: 37
+}
+
+delete {
+  url: {{base_url}}/api/v1/movimientos-inventario/{{movimiento_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

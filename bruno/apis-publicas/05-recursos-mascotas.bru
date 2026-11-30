@@ -1,0 +1,27 @@
+meta {
+  name: Tienda de Mascotas - Recursos externos
+  type: http
+  seq: 36
+}
+
+get {
+  url: {{base_url}}/api/v1/recursos-mascotas
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("El endpoint propio devuelve el contrato de recursos", function () {
+    expect(res.getStatus()).to.be.oneOf([200, 503]);
+    expect(res.getBody().data).to.have.keys("dog_ceo", "cataas");
+    expect(res.getBody().errores).to.be.an("object");
+  });
+}

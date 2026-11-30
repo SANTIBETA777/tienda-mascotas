@@ -1,0 +1,39 @@
+meta {
+  name: Crear categoría de demostración
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{base_url}}/api/v1/categorias
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "nombre": "Alimentos de demostración {{bruno_run_id}}",
+    "descripcion": "Categoría para comprobar el CRUD.",
+    "tipo_mascota": "Perro"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("categoria_id", res.getBody().data.id);
+  }
+}
+
+tests {
+  test("Devuelve HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

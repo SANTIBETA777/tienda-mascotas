@@ -1,0 +1,76 @@
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+.phpactor.json
+.phpunit.result.cache
+/.codex
+/.aws/
+/Microsoft/Windows/PowerShell/ModuleAnalysisCache
+/.cursor/
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+/auth.json
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Configuracion privada
+.envrc
+.git-credentials
+.netrc
+_netrc
+credentials.json
+secrets.json
+/.claude/settings.local.json
+
+# Entornos privados y estado local de Bruno
+/bruno/environments/*.local.bru
+/bruno/environments/*.private.bru
+/bruno/reports/
+bruno.db
+bruno.db-*
+*.vscdb
+*.vscdb-*
+
+# Copias, volcados y material criptografico
+*.bak
+*.backup
+*.sql
+*.sql.gz
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Bases locales SQLite y archivos auxiliares
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+
+# Archivos temporales y registros rotados
+*.tmp
+*.temp
+*.swp
+*.swo
+*.log.*
+
+# Entornos y cache de Python
+.venv/
+venv/
+__pycache__/
+*.pyc

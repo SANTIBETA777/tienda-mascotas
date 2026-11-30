@@ -1,0 +1,25 @@
+meta {
+  name: Consultar el movimiento seleccionado
+  type: http
+  seq: 22
+}
+
+get {
+  url: {{base_url}}/api/v1/movimientos-inventario/{{movimiento_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

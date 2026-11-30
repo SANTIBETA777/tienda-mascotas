@@ -1,0 +1,22 @@
+meta {
+  name: Dog CEO - Raza inexistente
+  type: http
+  seq: 33
+}
+
+get {
+  url: https://dog.ceo/api/breed/raza-inexistente-987654/images/random
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Dog CEO rechaza la raza inexistente", function () {
+    expect(res.getStatus()).to.equal(404);
+    expect(res.getBody().status).to.equal("error");
+  });
+}

@@ -1,0 +1,28 @@
+meta {
+  name: Filtrar movimientos por producto tipo y fechas
+  type: http
+  seq: 21
+}
+
+get {
+  url: {{base_url}}/api/v1/movimientos-inventario?producto_id={{producto_id}}&tipo=salida&desde={{desde}}&hasta={{hasta}}&page=1&per_page=5
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.keys("data", "links", "meta");
+    expect(res.getBody().meta.per_page).to.equal(5);
+    expect(res.getBody().data.map(movimiento => movimiento.id)).to.include(bru.getVar("movimiento_id"));
+  });
+}

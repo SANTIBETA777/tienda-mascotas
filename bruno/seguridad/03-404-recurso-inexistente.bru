@@ -1,0 +1,25 @@
+meta {
+  name: 404 - Consultar identificador inexistente
+  type: http
+  seq: 28
+}
+
+get {
+  url: {{base_url}}/api/v1/productos/{{id_inexistente}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

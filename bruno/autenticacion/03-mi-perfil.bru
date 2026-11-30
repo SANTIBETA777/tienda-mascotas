@@ -1,0 +1,26 @@
+meta {
+  name: Consultar mi perfil
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/api/v1/me
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().role).to.equal("empleado");
+  });
+}

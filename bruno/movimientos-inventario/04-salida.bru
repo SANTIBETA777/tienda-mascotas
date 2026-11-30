@@ -1,0 +1,40 @@
+meta {
+  name: Registrar salida de inventario
+  type: http
+  seq: 20
+}
+
+post {
+  url: {{base_url}}/api/v1/movimientos-inventario
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "producto_id": {{producto_id}},
+    "tipo": "salida",
+    "cantidad": 2,
+    "motivo": "Salida de demostración"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("movimiento_id", res.getBody().data.id);
+  }
+}
+
+tests {
+  test("Devuelve HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

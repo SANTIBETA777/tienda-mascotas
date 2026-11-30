@@ -1,0 +1,52 @@
+meta {
+  name: Preparar 429 - Completar la ventana de cinco intentos
+  type: http
+  seq: 30
+}
+
+post {
+  url: {{base_url}}/api/v1/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "email": "correo-invalido",
+    "device_name": "Prueba de límite"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 422) {
+    const remaining = Number(res.getHeader("x-ratelimit-remaining"));
+    if (!Number.isInteger(remaining) || remaining < 0 || remaining > 4) {
+      throw new Error("Cabecera de intentos restantes inválida.");
+    }
+
+    for (let attempt = 0; attempt < remaining; attempt++) {
+      let status;
+      await bru.sendRequest({
+        method: "POST",
+        url: bru.getEnvVar("base_url") + "/api/v1/login",
+        headers: { Accept: "application/json", "X-Bruno-Run": bru.getVar("bruno_run_id") },
+        data: { email: "correo-invalido", device_name: "Prueba de limite" }
+      }, (error, response) => {
+        status = error ? (error.status ?? error.response?.status) : response.status;
+      });
+      if (status !== 422) {
+        throw new Error("La preparación del 429 esperaba HTTP 422 y recibió " + status);
+      }
+    }
+  }
+}
+
+tests {
+  test("Devuelve HTTP 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}

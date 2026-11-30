@@ -1,0 +1,35 @@
+meta {
+  name: Registrar una cuenta de empleado
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{base_url}}/api/v1/register
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "name": "Empleado de demostración Bruno",
+    "email": "{{registro_email}}",
+    "password": "{{clave_registro}}",
+    "password_confirmation": "{{clave_registro}}"
+  }
+}
+
+tests {
+  test("Devuelve HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+    expect(res.getBody().user.role).to.equal("empleado");
+  });
+}

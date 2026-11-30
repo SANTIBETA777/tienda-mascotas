@@ -1,0 +1,36 @@
+meta {
+  name: Login de administrador
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{base_url}}/api/v1/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "email": "{{correo_admin}}",
+    "password": "{{clave_admin}}",
+    "device_name": "Bruno administrador"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200 && res.getBody().user.role === "administrador") {
+    bru.setVar("token_admin", res.getBody().access_token);
+  }
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().user.role).to.equal("administrador");
+  });
+}

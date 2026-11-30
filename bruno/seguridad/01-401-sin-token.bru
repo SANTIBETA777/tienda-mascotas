@@ -1,0 +1,21 @@
+meta {
+  name: 401 - Consultar perfil sin token
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{base_url}}/api/v1/me
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 401", function () {
+    expect(res.getStatus()).to.equal(401);
+  });
+}

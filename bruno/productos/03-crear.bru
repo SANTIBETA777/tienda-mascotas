@@ -1,0 +1,41 @@
+meta {
+  name: Crear producto de demostración
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{base_url}}/api/v1/productos
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "nombre": "Alimento seco de demostración {{bruno_run_id}}",
+    "marca": "Purina",
+    "precio": "123.40",
+    "stock": 0,
+    "categoria_id": {{categoria_id}}
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("producto_id", res.getBody().data.id);
+  }
+}
+
+tests {
+  test("Devuelve HTTP 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}

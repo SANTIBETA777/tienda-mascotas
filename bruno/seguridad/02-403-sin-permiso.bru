@@ -1,0 +1,31 @@
+meta {
+  name: 403 - Empleado intenta editar el producto
+  type: http
+  seq: 27
+}
+
+patch {
+  url: {{base_url}}/api/v1/productos/{{producto_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "nombre": "Cambio reservado al administrador"
+  }
+}
+
+tests {
+  test("Devuelve HTTP 403", function () {
+    expect(res.getStatus()).to.equal(403);
+  });
+}

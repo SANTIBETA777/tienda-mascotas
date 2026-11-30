@@ -1,0 +1,21 @@
+meta {
+  name: CATAAS - Etiqueta inexistente
+  type: http
+  seq: 35
+}
+
+get {
+  url: https://cataas.com/cat/etiqueta-inexistente-987654?json=true
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("CATAAS rechaza la etiqueta inexistente", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}

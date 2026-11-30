@@ -1,0 +1,26 @@
+meta {
+  name: Consultar indicadores del inventario
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{base_url}}/api/v1/resumen
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.valor_total_inventario).to.be.a("string");
+  });
+}

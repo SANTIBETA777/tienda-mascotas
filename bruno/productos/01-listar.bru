@@ -1,0 +1,27 @@
+meta {
+  name: Listar productos con paginación
+  type: http
+  seq: 11
+}
+
+get {
+  url: {{base_url}}/api/v1/productos?page=1&per_page=5
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody()).to.have.keys("data", "links", "meta");
+    expect(res.getBody().meta.per_page).to.equal(5);
+  });
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Editar motivo del movimiento con PATCH
+  type: http
+  seq: 24
+}
+
+patch {
+  url: {{base_url}}/api/v1/movimientos-inventario/{{movimiento_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "motivo": "Movimiento de demostración revisado"
+  }
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

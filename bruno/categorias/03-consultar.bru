@@ -1,0 +1,25 @@
+meta {
+  name: Consultar categoría
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{base_url}}/api/v1/categorias/{{categoria_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

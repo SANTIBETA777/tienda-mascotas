@@ -1,0 +1,29 @@
+meta {
+  name: 429 - Enviar tras cinco intentos de login
+  type: http
+  seq: 31
+}
+
+post {
+  url: {{base_url}}/api/v1/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "email": "correo-invalido",
+    "device_name": "Prueba de límite"
+  }
+}
+
+tests {
+  test("Devuelve HTTP 429", function () {
+    expect(res.getStatus()).to.equal(429);
+    expect(Number(res.getHeader("retry-after"))).to.be.above(0);
+  });
+}

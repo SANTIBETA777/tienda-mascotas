@@ -1,0 +1,25 @@
+meta {
+  name: Eliminar categoría de demostración sin productos
+  type: http
+  seq: 39
+}
+
+delete {
+  url: {{base_url}}/api/v1/categorias/{{categoria_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Devuelve HTTP 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

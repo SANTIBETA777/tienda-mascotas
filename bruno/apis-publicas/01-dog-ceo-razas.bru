@@ -1,0 +1,23 @@
+meta {
+  name: Dog CEO - Razas y subrazas
+  type: http
+  seq: 32
+}
+
+get {
+  url: https://dog.ceo/api/breeds/list/all
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Dog CEO devuelve el catálogo", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().status).to.equal("success");
+    expect(res.getBody().message).to.be.an("object");
+  });
+}

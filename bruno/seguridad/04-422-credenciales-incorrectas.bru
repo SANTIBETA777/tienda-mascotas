@@ -1,0 +1,30 @@
+meta {
+  name: 422 - Login con credenciales incorrectas
+  type: http
+  seq: 29
+}
+
+post {
+  url: {{base_url}}/api/v1/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "email": "credenciales-invalidas@example.test",
+    "password": "valor-ficticio",
+    "device_name": "Prueba de credenciales"
+  }
+}
+
+tests {
+  test("Devuelve HTTP 422", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getBody().errors).to.have.property("email");
+  });
+}

@@ -1,0 +1,31 @@
+meta {
+  name: Editar descripción de categoría con PATCH
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{base_url}}/api/v1/categorias/{{categoria_id}}
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "descripcion": "Descripción actualizada."
+  }
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

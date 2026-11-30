@@ -1,0 +1,23 @@
+meta {
+  name: CATAAS - Metadatos de una imagen
+  type: http
+  seq: 34
+}
+
+get {
+  url: https://cataas.com/cat?json=true
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("CATAAS devuelve metadatos JSON", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().id).to.be.a("string");
+    expect(res.getBody().tags).to.be.an("array");
+  });
+}

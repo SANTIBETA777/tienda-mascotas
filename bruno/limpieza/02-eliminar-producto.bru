@@ -1,0 +1,53 @@
+meta {
+  name: Eliminar producto de demostración
+  type: http
+  seq: 38
+}
+
+delete {
+  url: {{base_url}}/api/v1/productos/{{producto_id}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+script:pre-request {
+  const baseUrl = bru.getEnvVar("base_url");
+  const headers = {
+    Accept: "application/json",
+    Authorization: "Bearer " + bru.getVar("token_admin"),
+    "X-Bruno-Run": bru.getVar("bruno_run_id")
+  };
+  const list = await bru.sendRequest({
+    method: "GET",
+    url: baseUrl + "/api/v1/movimientos-inventario?per_page=5&producto_id=" + bru.getVar("producto_id"),
+    headers
+  });
+  if (list.status !== 200 || list.data.meta.last_page !== 1) {
+    throw new Error("No se pudieron listar los movimientos temporales del producto.");
+  }
+  const movimientos = list.data.data.sort((first, second) => second.id - first.id);
+  for (const movimiento of movimientos) {
+    const deletion = await bru.sendRequest({
+      method: "DELETE",
+      url: baseUrl + "/api/v1/movimientos-inventario/" + movimiento.id,
+      headers
+    });
+    if (deletion.status !== 204) {
+      throw new Error("El borrado del movimiento " + movimiento.id + " esperaba HTTP 204.");
+    }
+  }
+}
+
+tests {
+  test("Devuelve HTTP 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

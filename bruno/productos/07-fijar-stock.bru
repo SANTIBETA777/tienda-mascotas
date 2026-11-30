@@ -1,0 +1,32 @@
+meta {
+  name: Fijar stock absoluto como empleado
+  type: http
+  seq: 16
+}
+
+patch {
+  url: {{base_url}}/api/v1/productos/{{producto_id}}/stock
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "stock": 12
+  }
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().data.stock).to.equal(12);
+  });
+}

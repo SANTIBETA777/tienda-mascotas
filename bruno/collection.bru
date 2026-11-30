@@ -1,0 +1,40 @@
+meta {
+  name: Tienda de Mascotas
+}
+
+script:pre-request {
+  if (!/^https?:\/\/(dog\.ceo|cataas\.com)\//.test(req.getUrl())) {
+    const baseUrl = bru.getEnvVar("base_url");
+    if (baseUrl !== "http://127.0.0.1:8010") {
+      throw new Error("Selecciona Pruebas y usa el servidor Bruno de 127.0.0.1:8010.");
+    }
+
+    if (req.getName() === "Login de administrador") {
+      for (const name of ["token_admin", "token_empleado", "token", "categoria_id", "producto_id", "movimiento_id"]) {
+        bru.deleteVar(name);
+      }
+      bru.deleteVar("bruno_run_id");
+
+      const server = await bru.sendRequest({ method: "GET", url: baseUrl + "/__bruno/ready" });
+      if (server.data?.database !== "tienda_mascotas_api_test") {
+        throw new Error("El servidor no ha confirmado la base de pruebas.");
+      }
+
+      const runId = Date.now().toString(36) + Math.random().toString(36).slice(2).padEnd(12, "0");
+      bru.setVar("bruno_run_id", runId);
+      const day = 24 * 60 * 60 * 1000;
+      const now = Date.now();
+      bru.setVar("desde", new Date(now - day).toISOString().slice(0, 10));
+      bru.setVar("hasta", new Date(now + day).toISOString().slice(0, 10));
+      bru.setVar("registro_email", "bruno-" + runId + "@example.test");
+      bru.setVar("clave_registro", "Bruno-Pruebas-" + runId);
+    }
+
+    const runId = bru.getVar("bruno_run_id");
+    if (!runId) {
+      throw new Error("Ejecuta la colección desde Login de administrador.");
+    }
+
+    req.setHeader("X-Bruno-Run", runId);
+  }
+}
