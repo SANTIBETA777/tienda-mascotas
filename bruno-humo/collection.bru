@@ -1,0 +1,14 @@
+meta {
+  name: Tienda de Mascotas - humo
+}
+
+script:pre-request {
+  const base = bru.getEnvVar("base_url");
+  const profile = bru.getEnvVar("perfil");
+  if (profile === "produccion" && (!base?.startsWith("https://") || base.endsWith(".invalid"))) {
+    throw new Error("Configura el origen HTTPS real de producción.");
+  }
+  if (profile !== "produccion" && !/^https?:\/\/(?:127\.0\.0\.1|localhost)(?::[0-9]+)?$/.test(base)) {
+    throw new Error("Usa un origen local o el entorno Producción.");
+  }
+}

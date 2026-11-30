@@ -1,0 +1,21 @@
+meta {
+  name: Salud de Laravel
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{base_url}}/up
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

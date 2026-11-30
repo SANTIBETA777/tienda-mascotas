@@ -43,7 +43,7 @@ Proyecto académico del instrumento de evaluación **Conocimiento de Fundamentos
    php artisan db:seed --class=DemoUsersSeeder
    ```
 
-   El seeder crea `administrador@example.test` y `empleado@example.test`. Pide las contraseñas mediante entrada oculta, exige al menos 12 caracteres y se detiene si alguna de las dos cuentas ya existe. El autorregistro web en `/register` asigna el rol `empleado`.
+   El seeder crea `administrador@example.test` y `empleado@example.test`. Pide las contraseñas mediante entrada oculta, exige al menos 12 caracteres y se detiene si alguna de las dos cuentas ya existe. El autorregistro web de demostración asigna el rol `empleado`. Habilítalo explícitamente con `DEMO_WEB_REGISTRATION=true` en local o testing.
 
 6. Inicia el servidor con `php artisan serve`. La URL local habitual es `http://127.0.0.1:8000`. En WampServer, configura el sitio para servir desde `public/` y usa la dirección correspondiente.
 
@@ -97,7 +97,7 @@ Las rutas de la tabla son relativas a `/api/v1`. **Ambos** significa que pueden 
 | `GET` | `/recursos-mascotas` | Ambos | `200` con uno o ambos proveedores disponibles |
 
 - **Paginación.** Los listados aceptan `page` y `per_page`. El tamaño por defecto es 15 y el máximo actual es 100. La respuesta incluye `data`, `links` y `meta`.
-- **Filtros.** Productos acepta `tipo_mascota`, `marca` y `disponible`. Para `disponible`, `true` o `1` indica stock positivo y `false` o `0` indica stock cero. Los movimientos aceptan `producto_id`, `tipo` (`entrada` o `salida`) y `desde` y `hasta` inclusivos en formato `AAAA-MM-DD`.
+- **Filtros.** Productos acepta `categoria_id`, `tipo_mascota`, `marca` y `disponible`. Para `disponible`, `true` o `1` indica stock positivo y `false` o `0` indica stock cero. Los movimientos aceptan `producto_id`, `tipo` (`entrada` o `salida`) y `desde` y `hasta` inclusivos en formato `AAAA-MM-DD`.
 - **Actualizaciones.** `PUT` exige los campos obligatorios completos. `PATCH` conserva los campos omitidos. La ruta de stock acepta únicamente `{"stock": 12}` como cuerpo de ejemplo. El valor es absoluto, admite cero y repetirlo no duplica el movimiento.
 - **Inventario.** El movimiento requiere `producto_id`, `tipo`, `cantidad` y `motivo`. El responsable proviene del token. El stock no puede quedar fuera de rango. Los precios y el valor total del inventario se devuelven como cadenas de dos decimales.
 - **Errores.** `401` indica falta de autenticación válida, `403` falta de permiso, `404` registro inexistente, `422` datos o credenciales incorrectos y `429` exceso de solicitudes. `409` cubre conflictos como borrar una categoría con productos o editar el movimiento de un producto eliminado. `503` en recursos externos indica que fallaron ambos proveedores.
@@ -166,9 +166,14 @@ php vendor/bin/phpunit --testdox --do-not-cache-result --stop-on-error
 
 Las pruebas Feature validan la conexión activa antes de tocar datos y revierten sus registros de prueba mediante transacciones. Las pruebas de proveedores usan `Http::fake()`.
 
-## Pendiente para producción
+## Despliegue e integraciones
 
-- Confirmar el servidor y una URL HTTPS. Configurar `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` y las credenciales mediante el entorno del servidor.
-- Validar las migraciones pendientes y el acceso de administrador a Scramble en el servidor. Activar el scheduler para ejecutar la limpieza diaria de tokens de Sanctum.
-- Confirmar y verificar las integraciones de Sentry, Better Stack, Backblaze y Resend en el entorno autorizado. Completar la URL real del entorno Bruno `Producción` cuando esté disponible.
-- Revisar el historial y los archivos que se van a compartir antes de publicar. Versiona `.env.example` y la colección sin secretos. Conserva `.env`, `.env.testing`, los tokens y las credenciales exclusivamente en entornos privados.
+- [Despliegue, migraciones, HTTPS, scheduler y reversión](docs/DESPLIEGUE.md).
+- [Sentry, Better Stack, Backblaze B2 y Resend](docs/INTEGRACIONES.md).
+- [Bruno completo, humo, Insomnia y contratos externos](docs/PRUEBAS_CLIENTES.md).
+- [Entrega académica y estado verificado](docs/ENTREGA_CONOCIMIENTO.md).
+- [Resultados y códigos HTTP observados](docs/RESULTADOS_PRUEBAS.md).
+
+El proyecto separa las rutas versionadas y controladores API de las sesiones web de Breeze. Form Requests validan entradas, las políticas aplican roles, los recursos definen la respuesta y un servicio concentra las transacciones de inventario. Laravel es el único punto de acceso de la futura aplicación móvil.
+
+La URL pública y las pruebas remotas de los servicios se registran al verificarlas. Configura `APP_ENV=production`, URL HTTPS, secretos privados y una clave de aplicación estable. Aprovisiona el primer administrador con `php artisan usuarios:aprovisionar-administrador`. Mantén el acceso a Scramble mediante la sesión web de administrador.

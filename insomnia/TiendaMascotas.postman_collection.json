@@ -1,0 +1,2124 @@
+{
+  "info": {
+    "name": "Tienda de Mascotas - Pruebas (importar en Insomnia)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Equivalencia HTTP con Bruno. Usar exclusivamente el servidor de pruebas verificado. Ver docs/PRUEBAS_CLIENTES.md para la preparacion del 429 y la limpieza auxiliar."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8010"
+    },
+    {
+      "key": "correo_admin",
+      "value": ""
+    },
+    {
+      "key": "clave_admin",
+      "value": ""
+    },
+    {
+      "key": "correo_empleado",
+      "value": ""
+    },
+    {
+      "key": "clave_empleado",
+      "value": ""
+    },
+    {
+      "key": "token_admin",
+      "value": ""
+    },
+    {
+      "key": "token_empleado",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "categoria_id",
+      "value": ""
+    },
+    {
+      "key": "producto_id",
+      "value": ""
+    },
+    {
+      "key": "movimiento_id",
+      "value": ""
+    },
+    {
+      "key": "id_inexistente",
+      "value": "9223372036854775807"
+    },
+    {
+      "key": "registro_email",
+      "value": ""
+    },
+    {
+      "key": "clave_registro",
+      "value": ""
+    },
+    {
+      "key": "desde",
+      "value": ""
+    },
+    {
+      "key": "hasta",
+      "value": ""
+    },
+    {
+      "key": "bruno_run_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Login de administrador",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{correo_admin}}\",\n  \"password\": \"{{clave_admin}}\",\n  \"device_name\": \"Bruno administrador\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/login",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");",
+              "const runId = Date.now().toString(36) + Math.random().toString(36).slice(2).padEnd(12, \"0\");",
+              "const now = Date.now(); const day = 86400000;",
+              "for (const key of [\"token_admin\",\"token_empleado\",\"token\",\"categoria_id\",\"producto_id\",\"movimiento_id\"]) pm.collectionVariables.unset(key);",
+              "pm.collectionVariables.set(\"bruno_run_id\", runId);",
+              "pm.collectionVariables.set(\"registro_email\", \"insomnia-\" + runId + \"@example.test\");",
+              "pm.collectionVariables.set(\"clave_registro\", \"Insomnia-Pruebas-\" + runId);",
+              "pm.collectionVariables.set(\"desde\", new Date(now-day).toISOString().slice(0,10));",
+              "pm.collectionVariables.set(\"hasta\", new Date(now+day).toISOString().slice(0,10));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set(\"token_admin\", pm.response.json().access_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Login de empleado",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{correo_empleado}}\",\n  \"password\": \"{{clave_empleado}}\",\n  \"device_name\": \"Bruno empleado\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/login",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });",
+              "if (pm.response.code === 200) { pm.collectionVariables.set(\"token_empleado\", pm.response.json().access_token); pm.collectionVariables.set(\"token\", pm.response.json().access_token); }"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Consultar mi perfil",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Consultar el alias de perfil",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/user",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Registrar una cuenta de empleado",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Empleado de demostración Bruno\",\n  \"email\": \"{{registro_email}}\",\n  \"password\": \"{{clave_registro}}\",\n  \"password_confirmation\": \"{{clave_registro}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/register",
+        "description": "Esperado HTTP 201. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([201]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Listar categorías con paginación",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/categorias?page=1&per_page=5",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Crear categoría de demostración",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Alimentos de demostración {{bruno_run_id}}\",\n  \"descripcion\": \"Categoría para comprobar el CRUD.\",\n  \"tipo_mascota\": \"Perro\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/categorias",
+        "description": "Esperado HTTP 201. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([201]).to.include(pm.response.code); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"categoria_id\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Consultar categoría",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/categorias/{{categoria_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Reemplazar categoría con PUT",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Alimentos para perros {{bruno_run_id}}\",\n  \"descripcion\": \"Descripción completa.\",\n  \"tipo_mascota\": \"Perro\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/categorias/{{categoria_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Editar descripción de categoría con PATCH",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"descripcion\": \"Descripción actualizada.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/categorias/{{categoria_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Listar productos con paginación",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos?page=1&per_page=5",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Crear producto de demostración",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Alimento seco de demostración {{bruno_run_id}}\",\n  \"marca\": \"Purina\",\n  \"precio\": \"123.40\",\n  \"stock\": 0,\n  \"categoria_id\": {{categoria_id}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/productos",
+        "description": "Esperado HTTP 201. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([201]).to.include(pm.response.code); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"producto_id\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Consultar producto",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Reemplazar producto con PUT",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Alimento seco {{bruno_run_id}}\",\n  \"marca\": \"Purina\",\n  \"precio\": \"123.40\",\n  \"stock\": 0,\n  \"categoria_id\": {{categoria_id}}\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Editar nombre de producto con PATCH",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Alimento seco de demostración {{bruno_run_id}}\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Fijar stock absoluto como empleado",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"stock\": 12\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}/stock",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Filtrar por tipo de mascota marca y disponibilidad",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos?tipo_mascota=Perro&marca=Purina&disponible=true&page=1&per_page=5",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Listar movimientos con paginación",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/movimientos-inventario?page=1&per_page=5",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Registrar entrada de inventario",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"producto_id\": {{producto_id}},\n  \"tipo\": \"entrada\",\n  \"cantidad\": 10,\n  \"motivo\": \"Entrada de demostración\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/movimientos-inventario",
+        "description": "Esperado HTTP 201. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([201]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Registrar salida de inventario",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"producto_id\": {{producto_id}},\n  \"tipo\": \"salida\",\n  \"cantidad\": 2,\n  \"motivo\": \"Salida de demostración\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/movimientos-inventario",
+        "description": "Esperado HTTP 201. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([201]).to.include(pm.response.code); });",
+              "if (pm.response.code === 201) pm.collectionVariables.set(\"movimiento_id\", pm.response.json().data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Filtrar movimientos por producto tipo y fechas",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/movimientos-inventario?producto_id={{producto_id}}&tipo=salida&desde={{desde}}&hasta={{hasta}}&page=1&per_page=5",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Consultar el movimiento seleccionado",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/movimientos-inventario/{{movimiento_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Reemplazar la salida con PUT",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"producto_id\": {{producto_id}},\n  \"tipo\": \"salida\",\n  \"cantidad\": 3,\n  \"motivo\": \"Corrección de la salida de demostración\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/movimientos-inventario/{{movimiento_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Editar motivo del movimiento con PATCH",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"Movimiento de demostración revisado\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/movimientos-inventario/{{movimiento_id}}",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Consultar indicadores del inventario",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/resumen",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 401 - Consultar perfil sin token",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/me",
+        "description": "Esperado HTTP 401. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([401]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 403 - Empleado intenta editar el producto",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Cambio reservado al administrador\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}",
+        "description": "Esperado HTTP 403. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([403]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 404 - Consultar identificador inexistente",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos/{{id_inexistente}}",
+        "description": "Esperado HTTP 404. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([404]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 422 - Login con credenciales incorrectas",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"credenciales-invalidas@example.test\",\n  \"password\": \"valor-ficticio\",\n  \"device_name\": \"Prueba de credenciales\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/login",
+        "description": "Esperado HTTP 422. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([422]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Preparar 429 - Completar la ventana de cinco intentos",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"correo-invalido\",\n  \"device_name\": \"Prueba de límite\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/login",
+        "description": "Esperado HTTP 422. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([422]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 429 - Enviar tras cinco intentos de login",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"correo-invalido\",\n  \"device_name\": \"Prueba de límite\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/api/v1/login",
+        "description": "Esperado HTTP 429. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([429]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Dog CEO - Razas y subrazas",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://dog.ceo/api/breeds/list/all",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 Dog CEO - Raza inexistente",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://dog.ceo/api/breed/raza-inexistente-987654/images/random",
+        "description": "Esperado HTTP 404. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([404]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 CATAAS - Metadatos de una imagen",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://cataas.com/cat?json=true",
+        "description": "Esperado HTTP 200. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 CATAAS - Etiqueta inexistente",
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "https://cataas.com/cat/etiqueta-inexistente-987654?json=true",
+        "description": "Esperado HTTP 404. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([404]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Tienda de Mascotas - Recursos externos",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/recursos-mascotas",
+        "description": "Esperado HTTP 200 o 503. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([200,503]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Eliminar la salida de demostración y revertir su efecto",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/movimientos-inventario/{{movimiento_id}}",
+        "description": "Esperado HTTP 204. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([204]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 Eliminar producto de demostración",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/productos/{{producto_id}}",
+        "description": "Esperado HTTP 204. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([204]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "39 Eliminar categoría de demostración sin productos",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_admin}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/categorias/{{categoria_id}}",
+        "description": "Esperado HTTP 204. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([204]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "40 Cerrar sesiones de empleado y administrador",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token_empleado}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Bruno-Run",
+            "value": "{{bruno_run_id}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/logout",
+        "description": "Esperado HTTP 204. Sigue el orden de la coleccion de pruebas."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.variables.get(\"base_url\") !== \"http://127.0.0.1:8010\") throw new Error(\"Usa exclusivamente el servidor Bruno de pruebas en 127.0.0.1:8010.\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP esperado\", function () { pm.expect([204]).to.include(pm.response.code); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

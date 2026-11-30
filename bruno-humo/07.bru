@@ -1,0 +1,26 @@
+meta {
+  name: Recursos externos
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{base_url}}/api/v1/recursos-mascotas
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_humo}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().errores).to.deep.equal({});
+  });
+}

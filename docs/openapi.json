@@ -1,0 +1,3540 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "API REST - Tienda de Mascotas",
+        "version": "1.0.0",
+        "description": "API de la tienda de mascotas. Permite gestionar categor\u00edas y productos, consultar el cat\u00e1logo por tipo de mascota, marca y disponibilidad, y fijar existencias. Usa el token Bearer de Sanctum para acceder a las operaciones protegidas."
+    },
+    "servers": [
+        {
+            "url": "http://localhost/api/v1"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Autenticaci\u00f3n",
+            "description": "Registro, inicio y cierre de sesi\u00f3n, y perfil del usuario."
+        },
+        {
+            "name": "Categor\u00edas",
+            "description": "Gesti\u00f3n de las categor\u00edas del cat\u00e1logo."
+        },
+        {
+            "name": "Productos",
+            "description": "Cat\u00e1logo, filtros y actualizaci\u00f3n de existencias."
+        },
+        {
+            "name": "Inventario",
+            "description": "Movimientos de entrada y salida e indicadores de existencias."
+        },
+        {
+            "name": "Recursos externos",
+            "description": "Datos de Dog CEO y recursos visuales de CATAAS."
+        }
+    ],
+    "security": [
+        {
+            "http": []
+        }
+    ],
+    "paths": {
+        "/login": {
+            "post": {
+                "operationId": "auth.login",
+                "description": "Verifica las credenciales y emite un token Bearer de 24 horas con el nombre del dispositivo. Las credenciales incorrectas devuelven 422. L\u00edmite de cinco solicitudes por minuto por IP.",
+                "summary": "Iniciar sesi\u00f3n",
+                "tags": [
+                    "Autenticaci\u00f3n"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "maxLength": 191
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "description": "Hasta 72 bytes UTF-8 y sin bytes nulos."
+                                    },
+                                    "device_name": {
+                                        "type": "string",
+                                        "description": "Nombre del dispositivo asociado al token.",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "email",
+                                    "password",
+                                    "device_name"
+                                ]
+                            },
+                            "example": {
+                                "email": "cliente@example.test",
+                                "password": "<tu-contrase\u00f1a>",
+                                "device_name": "M\u00f3vil de ejemplo"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "user": {
+                                            "$ref": "#/components/schemas/User"
+                                        },
+                                        "access_token": {
+                                            "type": "string"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "const": "Bearer"
+                                        }
+                                    },
+                                    "required": [
+                                        "user",
+                                        "access_token",
+                                        "token_type"
+                                    ]
+                                },
+                                "example": {
+                                    "user": {
+                                        "id": 7,
+                                        "name": "Cliente de ejemplo",
+                                        "email": "cliente@example.test",
+                                        "role": "empleado",
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z",
+                                        "email_verified_at": null
+                                    },
+                                    "access_token": "<token-emitido>",
+                                    "token_type": "Bearer"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                },
+                "security": []
+            }
+        },
+        "/register": {
+            "post": {
+                "operationId": "auth.register",
+                "description": "Solo administrador. Crea una cuenta de empleado y emite su primer token. L\u00edmite de cinco solicitudes por minuto por IP.",
+                "summary": "Registrar un empleado",
+                "tags": [
+                    "Autenticaci\u00f3n"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "description": "Correo que todav\u00eda no est\u00e1 registrado.",
+                                        "maxLength": 191
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "description": "Hasta 72 bytes UTF-8 y sin bytes nulos.",
+                                        "minLength": 8
+                                    },
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "description": "Debe ser igual a password."
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "password_confirmation"
+                                ]
+                            },
+                            "example": {
+                                "name": "Cliente de ejemplo",
+                                "email": "cliente@example.test",
+                                "password": "<tu-contrase\u00f1a>",
+                                "password_confirmation": "<tu-contrase\u00f1a>"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registro creado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "user": {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "name": {
+                                                    "type": "string"
+                                                },
+                                                "email": {
+                                                    "type": "string",
+                                                    "format": "email"
+                                                },
+                                                "created_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "format": "date-time"
+                                                },
+                                                "updated_at": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "format": "date-time"
+                                                },
+                                                "role": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "administrador",
+                                                        "empleado"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "email",
+                                                "created_at",
+                                                "updated_at",
+                                                "role"
+                                            ]
+                                        },
+                                        "access_token": {
+                                            "type": "string"
+                                        },
+                                        "token_type": {
+                                            "type": "string",
+                                            "const": "Bearer"
+                                        }
+                                    },
+                                    "required": [
+                                        "user",
+                                        "access_token",
+                                        "token_type"
+                                    ]
+                                },
+                                "example": {
+                                    "user": {
+                                        "id": 7,
+                                        "name": "Cliente de ejemplo",
+                                        "email": "cliente@example.test",
+                                        "role": "empleado",
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    },
+                                    "access_token": "<token-emitido>",
+                                    "token_type": "Bearer"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/me": {
+            "get": {
+                "operationId": "auth.me",
+                "description": "Devuelve el perfil y el rol del usuario del token. Comparte el l\u00edmite de 60 solicitudes por minuto por usuario con /user y /logout.",
+                "summary": "Consultar mi perfil",
+                "tags": [
+                    "Autenticaci\u00f3n"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                },
+                                "example": {
+                                    "id": 7,
+                                    "name": "Cliente de ejemplo",
+                                    "email": "cliente@example.test",
+                                    "role": "empleado",
+                                    "created_at": "2026-11-29T14:00:00.000000Z",
+                                    "updated_at": "2026-11-29T14:00:00.000000Z",
+                                    "email_verified_at": null
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/user": {
+            "get": {
+                "operationId": "auth.user",
+                "description": "Alias protegido de GET /me. Devuelve el perfil y el rol del usuario.",
+                "summary": "Consultar mi perfil mediante el alias",
+                "tags": [
+                    "Autenticaci\u00f3n"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/User"
+                                },
+                                "example": {
+                                    "id": 7,
+                                    "name": "Cliente de ejemplo",
+                                    "email": "cliente@example.test",
+                                    "role": "empleado",
+                                    "created_at": "2026-11-29T14:00:00.000000Z",
+                                    "updated_at": "2026-11-29T14:00:00.000000Z",
+                                    "email_verified_at": null
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/logout": {
+            "post": {
+                "operationId": "auth.logout",
+                "description": "Revoca exclusivamente el token presentado. Los dem\u00e1s tokens siguen activos. Comparte el l\u00edmite con /me y /user.",
+                "summary": "Cerrar sesi\u00f3n",
+                "tags": [
+                    "Autenticaci\u00f3n"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Operaci\u00f3n exitosa sin cuerpo."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/categorias": {
+            "get": {
+                "operationId": "categorias.index",
+                "description": "Devuelve categor\u00edas paginadas en orden de identificador. Disponible para administrador y empleado.",
+                "summary": "Listar categor\u00edas",
+                "tags": [
+                    "Categor\u00edas"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "P\u00e1gina solicitada, desde 1.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1,
+                            "maximum": 2147483647
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Cantidad de registros por p\u00e1gina.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "minimum": 1,
+                            "maximum": 100
+                        },
+                        "example": 15
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CategoriaResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "page": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                },
+                                "example": {
+                                    "data": [
+                                        {
+                                            "id": 1,
+                                            "nombre": "Alimento",
+                                            "descripcion": "Alimentos y premios.",
+                                            "tipo_mascota": "Perro",
+                                            "created_at": "2026-11-29T14:00:00.000000Z",
+                                            "updated_at": "2026-11-29T14:00:00.000000Z"
+                                        }
+                                    ],
+                                    "links": {
+                                        "first": "http://localhost/api/v1/categorias?page=1",
+                                        "last": "http://localhost/api/v1/categorias?page=1",
+                                        "prev": null,
+                                        "next": null
+                                    },
+                                    "meta": {
+                                        "current_page": 1,
+                                        "from": 1,
+                                        "last_page": 1,
+                                        "links": [
+                                            {
+                                                "url": null,
+                                                "label": "Previous",
+                                                "page": null,
+                                                "active": false
+                                            },
+                                            {
+                                                "url": "http://localhost/api/v1/categorias?page=1",
+                                                "label": "1",
+                                                "page": 1,
+                                                "active": true
+                                            },
+                                            {
+                                                "url": null,
+                                                "label": "Next",
+                                                "page": null,
+                                                "active": false
+                                            }
+                                        ],
+                                        "path": "http://localhost/api/v1/categorias",
+                                        "per_page": 15,
+                                        "to": 1,
+                                        "total": 1
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "categorias.store",
+                "description": "La descripci\u00f3n se puede omitir o enviar como null. Solo administrador.",
+                "summary": "Crear una categor\u00eda",
+                "tags": [
+                    "Categor\u00edas"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreCategoriaRequest"
+                            },
+                            "example": {
+                                "nombre": "Alimento",
+                                "descripcion": "Alimentos y premios.",
+                                "tipo_mascota": "Perro"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registro creado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CategoriaResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "nombre": "Alimento",
+                                        "descripcion": "Alimentos y premios.",
+                                        "tipo_mascota": "Perro",
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/categorias/{categoria}": {
+            "get": {
+                "operationId": "categorias.show",
+                "description": "Busca una categor\u00eda por su identificador. Disponible para administrador y empleado.",
+                "summary": "Consultar una categor\u00eda",
+                "tags": [
+                    "Categor\u00edas"
+                ],
+                "parameters": [
+                    {
+                        "name": "categoria",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador de la categor\u00eda.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CategoriaResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "nombre": "Alimento",
+                                        "descripcion": "Alimentos y premios.",
+                                        "tipo_mascota": "Perro",
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "categorias.update",
+                "description": "PUT exige nombre y tipo de mascota. Si se omite la descripci\u00f3n, se guarda null. Solo administrador.",
+                "summary": "Reemplazar una categor\u00eda",
+                "tags": [
+                    "Categor\u00edas"
+                ],
+                "parameters": [
+                    {
+                        "name": "categoria",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador de la categor\u00eda.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateCategoriaRequest"
+                            },
+                            "example": {
+                                "nombre": "Alimento",
+                                "descripcion": "Alimentos y premios.",
+                                "tipo_mascota": "Perro"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CategoriaResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "nombre": "Alimento",
+                                        "descripcion": "Alimentos y premios.",
+                                        "tipo_mascota": "Perro",
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "categorias.patch",
+                "description": "PATCH conserva los campos omitidos. Enviar descripcion como null la borra. Solo administrador.",
+                "summary": "Actualizar parte de una categor\u00eda",
+                "tags": [
+                    "Categor\u00edas"
+                ],
+                "parameters": [
+                    {
+                        "name": "categoria",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador de la categor\u00eda.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "maxLength": 150
+                                    },
+                                    "descripcion": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "Texto opcional de hasta 65 535 bytes UTF-8."
+                                    },
+                                    "tipo_mascota": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    }
+                                }
+                            },
+                            "example": {
+                                "descripcion": null
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/CategoriaResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 1,
+                                        "nombre": "Alimento",
+                                        "descripcion": null,
+                                        "tipo_mascota": "Perro",
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "categorias.destroy",
+                "description": "Si la categor\u00eda tiene productos, la operaci\u00f3n devuelve 409 y conserva los registros. Solo administrador.",
+                "summary": "Eliminar una categor\u00eda",
+                "tags": [
+                    "Categor\u00edas"
+                ],
+                "parameters": [
+                    {
+                        "name": "categoria",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador de la categor\u00eda.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 1
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Operaci\u00f3n exitosa sin cuerpo."
+                    },
+                    "409": {
+                        "description": "La categor\u00eda contiene productos y no se puede eliminar.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview.",
+                                            "examples": [
+                                                "No se puede eliminar una categor\u00eda que contiene productos."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/movimientos-inventario": {
+            "get": {
+                "operationId": "movimientos-inventario.index",
+                "description": "Administrador y empleado. Lista paginada con filtros combinables por producto, tipo y fecha de registro.",
+                "summary": "Listar movimientos",
+                "tags": [
+                    "Inventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "P\u00e1gina solicitada, desde 1.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1,
+                            "maximum": 2147483647
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Cantidad de registros por p\u00e1gina.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "minimum": 1,
+                            "maximum": 100
+                        },
+                        "example": 15
+                    },
+                    {
+                        "name": "producto_id",
+                        "in": "query",
+                        "description": "Identificador del producto asociado.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 42
+                    },
+                    {
+                        "name": "tipo",
+                        "in": "query",
+                        "description": "Tipo de movimiento.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "entrada",
+                                "salida"
+                            ]
+                        },
+                        "example": "entrada"
+                    },
+                    {
+                        "name": "desde",
+                        "in": "query",
+                        "description": "Primer d\u00eda incluido, con formato AAAA-MM-DD.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-01"
+                    },
+                    {
+                        "name": "hasta",
+                        "in": "query",
+                        "description": "\u00daltimo d\u00eda incluido, con formato AAAA-MM-DD.",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        },
+                        "example": "2026-11-29"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/MovimientoInventarioResource"
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "page": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                },
+                                "example": {
+                                    "data": [
+                                        {
+                                            "id": 12,
+                                            "producto_id": 42,
+                                            "tipo": "entrada",
+                                            "cantidad": 3,
+                                            "motivo": "Recepci\u00f3n de mercanc\u00eda",
+                                            "producto_nombre": "Alimento seco",
+                                            "usuario_id": 7,
+                                            "usuario": {
+                                                "id": 7,
+                                                "name": "Cliente de ejemplo"
+                                            },
+                                            "created_at": "2026-11-29T14:00:00.000000Z",
+                                            "updated_at": "2026-11-29T14:00:00.000000Z"
+                                        }
+                                    ],
+                                    "links": {
+                                        "first": "http://localhost/api/v1/movimientos-inventario?page=1",
+                                        "last": "http://localhost/api/v1/movimientos-inventario?page=1",
+                                        "prev": null,
+                                        "next": null
+                                    },
+                                    "meta": {
+                                        "current_page": 1,
+                                        "from": 1,
+                                        "last_page": 1,
+                                        "links": [
+                                            {
+                                                "url": null,
+                                                "label": "Previous",
+                                                "page": null,
+                                                "active": false
+                                            },
+                                            {
+                                                "url": "http://localhost/api/v1/movimientos-inventario?page=1",
+                                                "label": "1",
+                                                "page": 1,
+                                                "active": true
+                                            },
+                                            {
+                                                "url": null,
+                                                "label": "Next",
+                                                "page": null,
+                                                "active": false
+                                            }
+                                        ],
+                                        "path": "http://localhost/api/v1/movimientos-inventario",
+                                        "per_page": 15,
+                                        "to": 1,
+                                        "total": 1
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "movimientos-inventario.store",
+                "description": "Administrador y empleado. Una entrada aumenta el stock y una salida lo disminuye. El responsable es el usuario del token.",
+                "summary": "Registrar un movimiento",
+                "tags": [
+                    "Inventario"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreMovimientoRequest"
+                            },
+                            "example": {
+                                "producto_id": 42,
+                                "tipo": "entrada",
+                                "cantidad": 3,
+                                "motivo": "Recepci\u00f3n de mercanc\u00eda"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registro creado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MovimientoInventarioResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 12,
+                                        "producto_id": 42,
+                                        "tipo": "entrada",
+                                        "cantidad": 3,
+                                        "motivo": "Recepci\u00f3n de mercanc\u00eda",
+                                        "producto_nombre": "Alimento seco",
+                                        "usuario_id": 7,
+                                        "usuario": {
+                                            "id": 7,
+                                            "name": "Cliente de ejemplo"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/movimientos-inventario/{movimiento}": {
+            "get": {
+                "operationId": "movimientos-inventario.show",
+                "description": "Administrador y empleado. Devuelve el movimiento y su responsable. Si el producto se elimin\u00f3, conserva su nombre y devuelve producto_id nulo.",
+                "summary": "Consultar un movimiento",
+                "tags": [
+                    "Inventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "movimiento",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del movimiento de inventario.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 12
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MovimientoInventarioResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 12,
+                                        "producto_id": 42,
+                                        "tipo": "entrada",
+                                        "cantidad": 3,
+                                        "motivo": "Recepci\u00f3n de mercanc\u00eda",
+                                        "producto_nombre": "Alimento seco",
+                                        "usuario_id": 7,
+                                        "usuario": {
+                                            "id": 7,
+                                            "name": "Cliente de ejemplo"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "movimientos-inventario.update",
+                "description": "Solo administrador. Revierte el efecto anterior y aplica el nuevo dentro de una transacci\u00f3n.",
+                "summary": "Reemplazar un movimiento",
+                "tags": [
+                    "Inventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "movimiento",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del movimiento de inventario.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 12
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateMovimientoRequest"
+                            },
+                            "example": {
+                                "producto_id": 42,
+                                "tipo": "entrada",
+                                "cantidad": 3,
+                                "motivo": "Recepci\u00f3n de mercanc\u00eda"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MovimientoInventarioResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 12,
+                                        "producto_id": 42,
+                                        "tipo": "entrada",
+                                        "cantidad": 3,
+                                        "motivo": "Recepci\u00f3n de mercanc\u00eda",
+                                        "producto_nombre": "Alimento seco",
+                                        "usuario_id": 7,
+                                        "usuario": {
+                                            "id": 7,
+                                            "name": "Cliente de ejemplo"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "409": {
+                        "description": "El producto del movimiento fue eliminado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "El producto se elimin\u00f3 y el movimiento es hist\u00f3rico."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "movimientos-inventario.patch",
+                "description": "Solo administrador. Conserva los campos omitidos y recalcula el stock seg\u00fan la diferencia.",
+                "summary": "Editar parte de un movimiento",
+                "tags": [
+                    "Inventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "movimiento",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del movimiento de inventario.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 12
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "producto_id": {
+                                        "type": "integer",
+                                        "minimum": 1
+                                    },
+                                    "tipo": {
+                                        "type": "string",
+                                        "enum": [
+                                            "entrada",
+                                            "salida"
+                                        ]
+                                    },
+                                    "cantidad": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 4294967295
+                                    },
+                                    "motivo": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                }
+                            },
+                            "example": {
+                                "cantidad": 3
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/components/schemas/MovimientoInventarioResource"
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 12,
+                                        "producto_id": 42,
+                                        "tipo": "entrada",
+                                        "cantidad": 3,
+                                        "motivo": "Recepci\u00f3n de mercanc\u00eda",
+                                        "producto_nombre": "Alimento seco",
+                                        "usuario_id": 7,
+                                        "usuario": {
+                                            "id": 7,
+                                            "name": "Cliente de ejemplo"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "409": {
+                        "description": "El producto del movimiento fue eliminado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "examples": [
+                                                "El producto se elimin\u00f3 y el movimiento es hist\u00f3rico."
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "movimientos-inventario.destroy",
+                "description": "Solo administrador. Revierte el efecto si el producto existe y responde sin cuerpo. Rechaza la operaci\u00f3n si el stock resultante no es v\u00e1lido.",
+                "summary": "Eliminar un movimiento",
+                "tags": [
+                    "Inventario"
+                ],
+                "parameters": [
+                    {
+                        "name": "movimiento",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del movimiento de inventario.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 12
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Operaci\u00f3n exitosa sin cuerpo."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/productos": {
+            "get": {
+                "operationId": "productos.index",
+                "description": "Combina los filtros enviados con AND. Marca y tipo de mascota usan igualdad seg\u00fan la colaci\u00f3n MySQL. Los enlaces conservan los filtros. Disponible para administrador y empleado.",
+                "summary": "Listar y filtrar productos",
+                "tags": [
+                    "Productos"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "P\u00e1gina solicitada, desde 1.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1,
+                            "minimum": 1,
+                            "maximum": 2147483647
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Cantidad de registros por p\u00e1gina.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 15,
+                            "minimum": 1,
+                            "maximum": 100
+                        },
+                        "example": 15
+                    },
+                    {
+                        "name": "categoria_id",
+                        "in": "query",
+                        "description": "Identificador de la categor\u00eda del producto.",
+                        "schema": {
+                            "type": "integer",
+                            "minimum": 1
+                        },
+                        "example": 1
+                    },
+                    {
+                        "name": "tipo_mascota",
+                        "in": "query",
+                        "description": "Tipo de mascota de la categor\u00eda. Coincidencia exacta seg\u00fan la colaci\u00f3n MySQL.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100
+                        },
+                        "example": "perro"
+                    },
+                    {
+                        "name": "marca",
+                        "in": "query",
+                        "description": "Marca del producto. Coincidencia exacta seg\u00fan la colaci\u00f3n MySQL.",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 100
+                        },
+                        "example": "Purina"
+                    },
+                    {
+                        "name": "disponible",
+                        "in": "query",
+                        "description": "true o 1 selecciona stock mayor que cero. false o 0 selecciona agotados. Si se omite, incluye ambos estados.",
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "true",
+                                "false",
+                                "1",
+                                "0"
+                            ]
+                        },
+                        "example": "true"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "allOf": [
+                                                    {
+                                                        "$ref": "#/components/schemas/ProductoResource"
+                                                    },
+                                                    {
+                                                        "type": "object",
+                                                        "required": [
+                                                            "categoria"
+                                                        ]
+                                                    }
+                                                ]
+                                            }
+                                        },
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "first": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "last": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "prev": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "next": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "first",
+                                                "last",
+                                                "prev",
+                                                "next"
+                                            ]
+                                        },
+                                        "meta": {
+                                            "type": "object",
+                                            "properties": {
+                                                "current_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "from": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1
+                                                },
+                                                "last_page": {
+                                                    "type": "integer",
+                                                    "minimum": 1
+                                                },
+                                                "links": {
+                                                    "type": "array",
+                                                    "description": "Generated paginator links.",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "url": {
+                                                                "type": [
+                                                                    "string",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "label": {
+                                                                "type": "string"
+                                                            },
+                                                            "active": {
+                                                                "type": "boolean"
+                                                            },
+                                                            "page": {
+                                                                "type": [
+                                                                    "integer",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "url",
+                                                            "label",
+                                                            "active"
+                                                        ]
+                                                    }
+                                                },
+                                                "path": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "description": "Base path for paginator generated URLs."
+                                                },
+                                                "per_page": {
+                                                    "type": "integer",
+                                                    "description": "Number of items shown per page.",
+                                                    "minimum": 0
+                                                },
+                                                "to": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "description": "Number of the last item in the slice.",
+                                                    "minimum": 1
+                                                },
+                                                "total": {
+                                                    "type": "integer",
+                                                    "description": "Total number of items being paginated.",
+                                                    "minimum": 0
+                                                }
+                                            },
+                                            "required": [
+                                                "current_page",
+                                                "from",
+                                                "last_page",
+                                                "links",
+                                                "path",
+                                                "per_page",
+                                                "to",
+                                                "total"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "links",
+                                        "meta"
+                                    ]
+                                },
+                                "example": {
+                                    "data": [
+                                        {
+                                            "id": 42,
+                                            "nombre": "Alimento seco",
+                                            "marca": "Purina",
+                                            "precio": "123.40",
+                                            "stock": 8,
+                                            "categoria_id": 1,
+                                            "categoria": {
+                                                "id": 1,
+                                                "nombre": "Alimento",
+                                                "descripcion": "Alimentos y premios.",
+                                                "tipo_mascota": "Perro",
+                                                "created_at": "2026-11-29T14:00:00.000000Z",
+                                                "updated_at": "2026-11-29T14:00:00.000000Z"
+                                            },
+                                            "created_at": "2026-11-29T14:00:00.000000Z",
+                                            "updated_at": "2026-11-29T14:00:00.000000Z"
+                                        }
+                                    ],
+                                    "links": {
+                                        "first": "http://localhost/api/v1/productos?page=1",
+                                        "last": "http://localhost/api/v1/productos?page=1",
+                                        "prev": null,
+                                        "next": null
+                                    },
+                                    "meta": {
+                                        "current_page": 1,
+                                        "from": 1,
+                                        "last_page": 1,
+                                        "links": [
+                                            {
+                                                "url": null,
+                                                "label": "Previous",
+                                                "page": null,
+                                                "active": false
+                                            },
+                                            {
+                                                "url": "http://localhost/api/v1/productos?page=1",
+                                                "label": "1",
+                                                "page": 1,
+                                                "active": true
+                                            },
+                                            {
+                                                "url": null,
+                                                "label": "Next",
+                                                "page": null,
+                                                "active": false
+                                            }
+                                        ],
+                                        "path": "http://localhost/api/v1/productos",
+                                        "per_page": 15,
+                                        "to": 1,
+                                        "total": 1
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "productos.store",
+                "description": "La categor\u00eda debe existir. Si se omite el stock, empieza en cero. Si es positivo, se registra como entrada inicial. Solo administrador.",
+                "summary": "Crear un producto",
+                "tags": [
+                    "Productos"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreProductoRequest"
+                            },
+                            "example": {
+                                "nombre": "Alimento seco",
+                                "marca": "Purina",
+                                "precio": "123.40",
+                                "stock": 8,
+                                "categoria_id": 1
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Registro creado.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ProductoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "categoria"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 42,
+                                        "nombre": "Alimento seco",
+                                        "marca": "Purina",
+                                        "precio": "123.40",
+                                        "stock": 8,
+                                        "categoria_id": 1,
+                                        "categoria": {
+                                            "id": 1,
+                                            "nombre": "Alimento",
+                                            "descripcion": "Alimentos y premios.",
+                                            "tipo_mascota": "Perro",
+                                            "created_at": "2026-11-29T14:00:00.000000Z",
+                                            "updated_at": "2026-11-29T14:00:00.000000Z"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/productos/{producto}": {
+            "get": {
+                "operationId": "productos.show",
+                "description": "Devuelve el producto y su categor\u00eda. El precio se devuelve como cadena decimal de dos posiciones. Disponible para administrador y empleado.",
+                "summary": "Consultar un producto",
+                "tags": [
+                    "Productos"
+                ],
+                "parameters": [
+                    {
+                        "name": "producto",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del producto.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 42
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ProductoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "categoria"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 42,
+                                        "nombre": "Alimento seco",
+                                        "marca": "Purina",
+                                        "precio": "123.40",
+                                        "stock": 8,
+                                        "categoria_id": 1,
+                                        "categoria": {
+                                            "id": 1,
+                                            "nombre": "Alimento",
+                                            "descripcion": "Alimentos y premios.",
+                                            "tipo_mascota": "Perro",
+                                            "created_at": "2026-11-29T14:00:00.000000Z",
+                                            "updated_at": "2026-11-29T14:00:00.000000Z"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "productos.update",
+                "description": "PUT exige nombre, marca, precio, stock y categor\u00eda. Si cambia el stock, se registra la diferencia. Solo administrador.",
+                "summary": "Reemplazar un producto",
+                "tags": [
+                    "Productos"
+                ],
+                "parameters": [
+                    {
+                        "name": "producto",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del producto.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 42
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateProductoRequest"
+                            },
+                            "example": {
+                                "nombre": "Alimento seco",
+                                "marca": "Purina",
+                                "precio": "123.40",
+                                "stock": 8,
+                                "categoria_id": 1
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ProductoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "categoria"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 42,
+                                        "nombre": "Alimento seco",
+                                        "marca": "Purina",
+                                        "precio": "123.40",
+                                        "stock": 8,
+                                        "categoria_id": 1,
+                                        "categoria": {
+                                            "id": 1,
+                                            "nombre": "Alimento",
+                                            "descripcion": "Alimentos y premios.",
+                                            "tipo_mascota": "Perro",
+                                            "created_at": "2026-11-29T14:00:00.000000Z",
+                                            "updated_at": "2026-11-29T14:00:00.000000Z"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "productos.patch",
+                "description": "PATCH cambia solo los campos enviados. Si cambia el stock, se registra la diferencia. Solo administrador.",
+                "summary": "Actualizar parte de un producto",
+                "tags": [
+                    "Productos"
+                ],
+                "parameters": [
+                    {
+                        "name": "producto",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del producto.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 42
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "maxLength": 150
+                                    },
+                                    "marca": {
+                                        "type": "string",
+                                        "maxLength": 100
+                                    },
+                                    "precio": {
+                                        "description": "Importe de 0 a 9999999999.99 con hasta dos decimales. Acepta n\u00famero o cadena decimal.",
+                                        "anyOf": [
+                                            {
+                                                "type": "number",
+                                                "minimum": 0,
+                                                "maximum": 9999999999.99,
+                                                "multipleOf": 0.01
+                                            },
+                                            {
+                                                "type": "string",
+                                                "pattern": "^[+]?(?:0*[0-9]{1,10}(?:\\.[0-9]{0,2})?|\\.[0-9]{1,2})$"
+                                            }
+                                        ]
+                                    },
+                                    "stock": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 4294967295
+                                    },
+                                    "categoria_id": {
+                                        "type": "integer",
+                                        "description": "Identificador de una categor\u00eda existente.",
+                                        "minimum": 1
+                                    }
+                                }
+                            },
+                            "example": {
+                                "precio": "123.40"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ProductoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "categoria"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 42,
+                                        "nombre": "Alimento seco",
+                                        "marca": "Purina",
+                                        "precio": "123.40",
+                                        "stock": 8,
+                                        "categoria_id": 1,
+                                        "categoria": {
+                                            "id": 1,
+                                            "nombre": "Alimento",
+                                            "descripcion": "Alimentos y premios.",
+                                            "tipo_mascota": "Perro",
+                                            "created_at": "2026-11-29T14:00:00.000000Z",
+                                            "updated_at": "2026-11-29T14:00:00.000000Z"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "productos.destroy",
+                "description": "Elimina el producto y responde sin cuerpo. Solo administrador.",
+                "summary": "Eliminar un producto",
+                "tags": [
+                    "Productos"
+                ],
+                "parameters": [
+                    {
+                        "name": "producto",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del producto.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 42
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Operaci\u00f3n exitosa sin cuerpo."
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/productos/{producto}/stock": {
+            "patch": {
+                "operationId": "productos.stock.update",
+                "description": "Env\u00eda \u00fanicamente stock en JSON como entero de 0 a 4294967295. La cantidad es absoluta y se registra solo la diferencia. Repetirla no duplica el movimiento. Disponible para administrador y empleado.",
+                "summary": "Fijar las existencias",
+                "tags": [
+                    "Productos"
+                ],
+                "parameters": [
+                    {
+                        "name": "producto",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identificador del producto.",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 42
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateProductoStockRequest"
+                            },
+                            "example": {
+                                "stock": 8
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "allOf": [
+                                                {
+                                                    "$ref": "#/components/schemas/ProductoResource"
+                                                },
+                                                {
+                                                    "type": "object",
+                                                    "required": [
+                                                        "categoria"
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "id": 42,
+                                        "nombre": "Alimento seco",
+                                        "marca": "Purina",
+                                        "precio": "123.40",
+                                        "stock": 8,
+                                        "categoria_id": 1,
+                                        "categoria": {
+                                            "id": 1,
+                                            "nombre": "Alimento",
+                                            "descripcion": "Alimentos y premios.",
+                                            "tipo_mascota": "Perro",
+                                            "created_at": "2026-11-29T14:00:00.000000Z",
+                                            "updated_at": "2026-11-29T14:00:00.000000Z"
+                                        },
+                                        "created_at": "2026-11-29T14:00:00.000000Z",
+                                        "updated_at": "2026-11-29T14:00:00.000000Z"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/AuthorizationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    }
+                }
+            }
+        },
+        "/recursos-mascotas": {
+            "get": {
+                "operationId": "recursos-mascotas.index",
+                "description": "Administrador y empleado. L\u00edmite de 30 solicitudes por minuto por usuario. Dog CEO devuelve razas y subrazas. CATAAS devuelve metadatos y la URL de una imagen. La cach\u00e9 dura 60 minutos para Dog CEO y 5 para CATAAS. Si falla un proveedor, su recurso es null y el otro se devuelve con 200. Si fallan ambos, responde 503.",
+                "summary": "Consultar recursos p\u00fablicos de mascotas",
+                "tags": [
+                    "Recursos externos"
+                ],
+                "responses": {
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    },
+                    "200": {
+                        "description": "Al menos un proveedor disponible.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dog_ceo": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "raza": {
+                                                                "type": "string"
+                                                            },
+                                                            "subrazas": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "raza",
+                                                            "subrazas"
+                                                        ]
+                                                    }
+                                                },
+                                                "cataas": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "url": {
+                                                            "type": "string",
+                                                            "format": "uri"
+                                                        },
+                                                        "etiquetas": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "url",
+                                                        "etiquetas"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "dog_ceo",
+                                                "cataas"
+                                            ]
+                                        },
+                                        "errores": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dog_ceo": {
+                                                    "type": "string"
+                                                },
+                                                "cataas": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "errores"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "dog_ceo": [
+                                            {
+                                                "raza": "bulldog",
+                                                "subrazas": [
+                                                    "boston",
+                                                    "english",
+                                                    "french"
+                                                ]
+                                            }
+                                        ],
+                                        "cataas": {
+                                            "id": "7cxyM6cXHhhegkt5",
+                                            "url": "https://cataas.com/cat/7cxyM6cXHhhegkt5",
+                                            "etiquetas": [
+                                                "sleep"
+                                            ]
+                                        }
+                                    },
+                                    "errores": {}
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Ambos proveedores est\u00e1n temporalmente fuera de servicio.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dog_ceo": {
+                                                    "type": [
+                                                        "array",
+                                                        "null"
+                                                    ],
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "raza": {
+                                                                "type": "string"
+                                                            },
+                                                            "subrazas": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "type": "string"
+                                                                }
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "raza",
+                                                            "subrazas"
+                                                        ]
+                                                    }
+                                                },
+                                                "cataas": {
+                                                    "type": [
+                                                        "object",
+                                                        "null"
+                                                    ],
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "string"
+                                                        },
+                                                        "url": {
+                                                            "type": "string",
+                                                            "format": "uri"
+                                                        },
+                                                        "etiquetas": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string"
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "url",
+                                                        "etiquetas"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "dog_ceo",
+                                                "cataas"
+                                            ]
+                                        },
+                                        "errores": {
+                                            "type": "object",
+                                            "properties": {
+                                                "dog_ceo": {
+                                                    "type": "string"
+                                                },
+                                                "cataas": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "data",
+                                        "errores"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "dog_ceo": null,
+                                        "cataas": null
+                                    },
+                                    "errores": {
+                                        "dog_ceo": "Proveedor temporalmente no disponible.",
+                                        "cataas": "Proveedor temporalmente no disponible."
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/resumen": {
+            "get": {
+                "operationId": "resumen.index",
+                "description": "Administrador y empleado. Cuenta categor\u00edas, productos y movimientos. El valor del inventario es la suma exacta de precio por stock, como cadena decimal.",
+                "summary": "Consultar el resumen",
+                "tags": [
+                    "Inventario"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operaci\u00f3n exitosa.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "object",
+                                            "properties": {
+                                                "total_categorias": {
+                                                    "type": "integer"
+                                                },
+                                                "total_productos": {
+                                                    "type": "integer"
+                                                },
+                                                "productos_disponibles": {
+                                                    "type": "integer"
+                                                },
+                                                "productos_agotados": {
+                                                    "type": "integer"
+                                                },
+                                                "total_unidades": {
+                                                    "type": "integer"
+                                                },
+                                                "valor_total_inventario": {
+                                                    "type": "string",
+                                                    "pattern": "^[0-9]+\\.[0-9]{2}$"
+                                                },
+                                                "total_movimientos_entrada": {
+                                                    "type": "integer"
+                                                },
+                                                "total_movimientos_salida": {
+                                                    "type": "integer"
+                                                }
+                                            },
+                                            "required": [
+                                                "total_categorias",
+                                                "total_productos",
+                                                "productos_disponibles",
+                                                "productos_agotados",
+                                                "total_unidades",
+                                                "valor_total_inventario",
+                                                "total_movimientos_entrada",
+                                                "total_movimientos_salida"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "data"
+                                    ]
+                                },
+                                "example": {
+                                    "data": {
+                                        "total_categorias": 1,
+                                        "total_productos": 1,
+                                        "productos_disponibles": 1,
+                                        "productos_agotados": 0,
+                                        "total_unidades": 8,
+                                        "valor_total_inventario": "987.20",
+                                        "total_movimientos_entrada": 1,
+                                        "total_movimientos_salida": 0
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "http": {
+                "type": "http",
+                "scheme": "bearer"
+            }
+        },
+        "schemas": {
+            "CategoriaResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "descripcion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tipo_mascota": {
+                        "type": "string"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "nombre",
+                    "descripcion",
+                    "tipo_mascota",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "CategoriaResource"
+            },
+            "LoginRequest": {
+                "type": "object",
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "maxLength": 191
+                    },
+                    "password": {
+                        "type": "string",
+                        "pattern": "^[^\\x00]{1,72}$"
+                    },
+                    "device_name": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "email",
+                    "password",
+                    "device_name"
+                ],
+                "title": "LoginRequest"
+            },
+            "MovimientoInventarioResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "producto_id": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "producto_nombre": {
+                        "type": "string"
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "entrada",
+                            "salida"
+                        ]
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4294967295
+                    },
+                    "motivo": {
+                        "type": "string"
+                    },
+                    "usuario_id": {
+                        "type": "integer"
+                    },
+                    "usuario": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "integer"
+                            },
+                            "name": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name"
+                        ]
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "producto_id",
+                    "producto_nombre",
+                    "tipo",
+                    "cantidad",
+                    "motivo",
+                    "usuario_id",
+                    "created_at",
+                    "updated_at",
+                    "usuario"
+                ],
+                "title": "MovimientoInventarioResource"
+            },
+            "ProductoResource": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "nombre": {
+                        "type": "string"
+                    },
+                    "marca": {
+                        "type": "string"
+                    },
+                    "precio": {
+                        "type": "string",
+                        "description": "Cadena decimal de dos posiciones para conservar la precisi\u00f3n.",
+                        "pattern": "^[0-9]{1,10}\\.[0-9]{2}$",
+                        "examples": [
+                            "123.40"
+                        ]
+                    },
+                    "stock": {
+                        "type": "integer"
+                    },
+                    "categoria_id": {
+                        "type": "integer"
+                    },
+                    "categoria": {
+                        "$ref": "#/components/schemas/CategoriaResource"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    }
+                },
+                "required": [
+                    "id",
+                    "nombre",
+                    "marca",
+                    "precio",
+                    "stock",
+                    "categoria_id",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "ProductoResource"
+            },
+            "StoreCategoriaRequest": {
+                "type": "object",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "descripcion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Texto opcional de hasta 65 535 bytes UTF-8."
+                    },
+                    "tipo_mascota": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "nombre",
+                    "tipo_mascota"
+                ],
+                "title": "StoreCategoriaRequest"
+            },
+            "StoreMovimientoRequest": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "entrada",
+                            "salida"
+                        ]
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4294967295
+                    },
+                    "motivo": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "producto_id",
+                    "tipo",
+                    "cantidad",
+                    "motivo"
+                ],
+                "title": "StoreMovimientoRequest"
+            },
+            "StoreProductoRequest": {
+                "type": "object",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "marca": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "precio": {
+                        "description": "Importe de 0 a 9999999999.99 con hasta dos decimales. Acepta n\u00famero o cadena decimal.",
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 9999999999.99,
+                                "multipleOf": 0.01
+                            },
+                            {
+                                "type": "string",
+                                "pattern": "^[+]?(?:0*[0-9]{1,10}(?:\\.[0-9]{0,2})?|\\.[0-9]{1,2})$"
+                            }
+                        ]
+                    },
+                    "stock": {
+                        "type": "integer",
+                        "default": 0,
+                        "minimum": 0,
+                        "maximum": 4294967295
+                    },
+                    "categoria_id": {
+                        "type": "integer",
+                        "description": "Identificador de una categor\u00eda existente.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "nombre",
+                    "marca",
+                    "precio",
+                    "categoria_id"
+                ],
+                "title": "StoreProductoRequest"
+            },
+            "UpdateCategoriaRequest": {
+                "type": "object",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "descripcion": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "Texto opcional de hasta 65 535 bytes UTF-8."
+                    },
+                    "tipo_mascota": {
+                        "type": "string",
+                        "maxLength": 100
+                    }
+                },
+                "required": [
+                    "nombre",
+                    "tipo_mascota"
+                ],
+                "title": "UpdateCategoriaRequest"
+            },
+            "UpdateMovimientoRequest": {
+                "type": "object",
+                "properties": {
+                    "producto_id": {
+                        "type": "integer",
+                        "minimum": 1
+                    },
+                    "tipo": {
+                        "type": "string",
+                        "enum": [
+                            "entrada",
+                            "salida"
+                        ]
+                    },
+                    "cantidad": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 4294967295
+                    },
+                    "motivo": {
+                        "type": "string",
+                        "maxLength": 255
+                    }
+                },
+                "required": [
+                    "producto_id",
+                    "tipo",
+                    "cantidad",
+                    "motivo"
+                ],
+                "title": "UpdateMovimientoRequest"
+            },
+            "UpdateProductoRequest": {
+                "type": "object",
+                "properties": {
+                    "nombre": {
+                        "type": "string",
+                        "maxLength": 150
+                    },
+                    "marca": {
+                        "type": "string",
+                        "maxLength": 100
+                    },
+                    "precio": {
+                        "description": "Importe de 0 a 9999999999.99 con hasta dos decimales. Acepta n\u00famero o cadena decimal.",
+                        "anyOf": [
+                            {
+                                "type": "number",
+                                "minimum": 0,
+                                "maximum": 9999999999.99,
+                                "multipleOf": 0.01
+                            },
+                            {
+                                "type": "string",
+                                "pattern": "^[+]?(?:0*[0-9]{1,10}(?:\\.[0-9]{0,2})?|\\.[0-9]{1,2})$"
+                            }
+                        ]
+                    },
+                    "stock": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                    },
+                    "categoria_id": {
+                        "type": "integer",
+                        "description": "Identificador de una categor\u00eda existente.",
+                        "minimum": 1
+                    }
+                },
+                "required": [
+                    "nombre",
+                    "marca",
+                    "precio",
+                    "stock",
+                    "categoria_id"
+                ],
+                "title": "UpdateProductoRequest"
+            },
+            "UpdateProductoStockRequest": {
+                "type": "object",
+                "properties": {
+                    "stock": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 4294967295
+                    }
+                },
+                "required": [
+                    "stock"
+                ],
+                "additionalProperties": false,
+                "title": "UpdateProductoStockRequest"
+            },
+            "User": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email"
+                    },
+                    "email_verified_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "created_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "format": "date-time"
+                    },
+                    "role": {
+                        "type": "string",
+                        "enum": [
+                            "administrador",
+                            "empleado"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "email",
+                    "email_verified_at",
+                    "created_at",
+                    "updated_at",
+                    "role"
+                ],
+                "title": "User"
+            }
+        },
+        "responses": {
+            "ValidationException": {
+                "description": "Datos inv\u00e1lidos. El objeto errors contiene los mensajes por campo.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
+                            ]
+                        },
+                        "example": {
+                            "message": "The field is required.",
+                            "errors": {
+                                "campo": [
+                                    "The field is required."
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+            "AuthorizationException": {
+                "description": "El usuario autenticado carece del permiso necesario.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        },
+                        "example": {
+                            "message": "This action is unauthorized."
+                        }
+                    }
+                }
+            },
+            "AuthenticationException": {
+                "description": "Se requiere un token Bearer v\u00e1lido.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        },
+                        "example": {
+                            "message": "Unauthenticated."
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "El registro solicitado no existe.",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        },
+                        "example": {
+                            "message": "Not Found"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

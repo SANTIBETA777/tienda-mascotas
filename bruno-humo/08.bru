@@ -1,0 +1,29 @@
+meta {
+  name: Revocar token de humo
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{base_url}}/api/v1/logout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_humo}}
+}
+
+headers {
+  Accept: application/json
+}
+
+script:post-response {
+  if (res.getStatus() === 204) bru.deleteVar("token_humo");
+}
+
+tests {
+  test("HTTP 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}

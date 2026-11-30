@@ -1,0 +1,33 @@
+meta {
+  name: Iniciar sesión
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{base_url}}/api/v1/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "email": "{{correo}}",
+    "password": "{{clave}}",
+    "device_name": "Humo académico"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200) bru.setVar("token_humo", res.getBody().access_token);
+}
+
+tests {
+  test("HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+}

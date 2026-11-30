@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "Tienda de Mascotas - humo",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}
