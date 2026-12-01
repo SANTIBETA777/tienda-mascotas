@@ -4,6 +4,8 @@ Fuente: instrumento original **Conocimiento — Fundamentos de Aplicaciones Móv
 
 **Corte de la auditoría final.** 20 de 23 grupos obligatorios verificados (**87,0 %**), dos parciales y uno pendiente. Los requisitos técnicos y la publicación del repositorio quedaron verificados. Las acciones de entrega están en la [ficha de entrega](ENTREGA_CONOCIMIENTO.md).
 
+**Cierre de la verificación.** El README reúne el video y la presentación final. El control registra 22 de 23 grupos verificados (**95,7 %**) y uno parcial. Las credenciales de evaluación están disponibles para entregarlas al docente de forma privada en Q10.
+
 ## Requisitos obligatorios
 
 | Requisito | Estado | Evidencia | Acción para cerrar |
@@ -19,8 +21,8 @@ Fuente: instrumento original **Conocimiento — Fundamentos de Aplicaciones Móv
 | Purga de tokens expirados | Verificado | Tarea 40558 en Alwaysdata y `sanctum:prune-expired --hours=24` en el scheduler. [Resultados](RESULTADOS_PRUEBAS.md). | — |
 | Autorización, validación, códigos JSON y protección de campos | Verificado | Policies para ambos roles, Form Requests y API Resources. Bruno y PHPUnit cubren `401`, `403`, `404`, `422` y `429`. | — |
 | Límite general de la API con un umbral más estricto para login | Verificado | Categorías, productos, movimientos y resumen comparten 60 solicitudes por minuto por usuario. Alwaysdata devolvió `200` a las primeras 60 y `429` en JSON con `Retry-After` en los cuatro módulos. El login conserva 5 por minuto por IP, verificado en PHPUnit. Scramble documenta los nuevos `429`. [Pruebas del límite](RESULTADOS_PRUEBAS.md#límite-general-de-peticiones). | — |
-| API en producción con HTTPS y `APP_DEBUG=false` | Verificado | Humo HTTPS para roles administrador y empleado y configuración de producción comprobada en Alwaysdata. | Verificar disponibilidad al entregar. |
-| Scramble con el gate y autenticación Bearer documentada | Verificado | OpenAPI y la interfaz responden para administrador en producción. El acceso sin autorización se comprobó. [Resultados](RESULTADOS_PRUEBAS.md). | — |
+| API en producción con HTTPS y `APP_DEBUG=false` | Verificado | Humo HTTPS y configuración de producción comprobados en Alwaysdata. El estudiante confirmó manualmente el inicio de sesión de administrador y empleado en producción. | — |
+| Scramble con el gate y autenticación Bearer documentada | Verificado | El estudiante confirmó manualmente que el administrador accede a Scramble y que el empleado recibe `403 Forbidden` en producción. OpenAPI JSON requiere sesión web de administrador. [Resultados](RESULTADOS_PRUEBAS.md). | — |
 | Bruno en el repositorio con entornos local y producción | Verificado | Colección, carpeta de APIs públicas, tokens por variable y entornos `Local`, `Producción` y `Pruebas`. Bruno CLI 4.4.0 aprobó 40 peticiones y 41 casos de prueba en la auditoría final. | — |
 | Ejecutar las mismas peticiones en Insomnia | Verificado | Inso CLI 13.5.0 ejecutó las mismas 40 peticiones de la colección exportada y aprobó 41 casos de prueba. La prueba usó una copia temporal en formato Insomnia y la base aislada. [Detalle](RESULTADOS_PRUEBAS.md#auditoría-final-de-conocimiento). | — |
 | Registros de la API en Better Stack | Verificado | Solicitud real registrada, HTTP `202` de ingestión y eventos confirmados en Live Tail. | — |
@@ -28,9 +30,9 @@ Fuente: instrumento original **Conocimiento — Fundamentos de Aplicaciones Móv
 | Backblaze B2 en producción | Verificado | Alwaysdata confirmó el bucket privado, el prefijo `verificacion/` y los permisos efectivos `readFiles`, `writeFiles` y `deleteFiles`. Laravel subió el objeto sintético, confirmó su SHA-256 al leerlo y eliminó su versión exacta. Release `backblaze-b2-01a22f02bdf28109` activo y sitio saludable. [Resultados](RESULTADOS_PRUEBAS.md). | — |
 | Resend en producción | Verificado | Laravel envió un correo controlado desde Alwaysdata con Resend Free. El estudiante confirmó la recepción en su buzón. Release `resend-01a22f69cf9522ce` activo. [Resultados](RESULTADOS_PRUEBAS.md). | — |
 | Repositorio GitHub, README, commits en español y enlace de entrega | Verificado | Rama `main` publicada y comprobada directamente en el [repositorio privado](https://github.com/SANTIBETA777/tienda-mascotas). Incluye el historial en español, la sección [API del README](../README.md), las colecciones y el enlace en la ficha. La revisión previa comprobó los archivos y las plantillas. | Invitar al docente y compartir el enlace. |
-| Entregar URL de API, Scramble y acceso de evaluación por rol | Parcial | URLs y accesos de los dos roles ya se probaron. [Ficha de entrega](ENTREGA_CONOCIMIENTO.md). | Completar la ficha y compartir las credenciales de evaluación por un canal privado. |
-| Video explicativo y enlace | Pendiente | [Guion preparado](GUION_VIDEO_CONOCIMIENTO.md). | Grabar la presentación, las APIs externas y su fallo controlado, el recorrido del código, autenticación, errores HTTP, filtros, paginación, Scramble y el evento de API en Sentry. Adjuntar el enlace. Duración recomendada de 10 a 15 minutos. |
-| Presentación y enlace | Parcial | [PowerPoint](TIENDA_MASCOTAS_CONOCIMIENTO.pptx) con propósito, proveedores, diagramas, tabla de rutas y roles, seguridad y conclusiones. | Adjuntar el enlace de entrega. |
+| Entregar URL de API, Scramble y acceso de evaluación por rol | Parcial | URLs en la [ficha de entrega](ENTREGA_CONOCIMIENTO.md), accesos de ambos roles comprobados y credenciales listas para el docente. | Entregar las credenciales de evaluación de forma privada en Q10. |
+| Video explicativo y enlace | Verificado | El estudiante confirmó la grabación. El enlace de Vidyard figura en el README y devolvió `200`. [Video explicativo](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) · [Guion de 10 a 15 minutos](GUION_VIDEO_CONOCIMIENTO.md) | — |
+| Presentación y enlace | Verificado | Archivo final en `docs/` incorporado a la ficha y al README. [Descargar presentación final](Tienda_Mascotas_Presentacion_Final.pptx?raw=true) | — |
 
 ## Mejoras opcionales
 

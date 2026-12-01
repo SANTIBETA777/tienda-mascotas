@@ -3,20 +3,33 @@
 | Entregable | Ubicación |
 |---|---|
 | Código fuente | [Repositorio privado](https://github.com/SANTIBETA777/tienda-mascotas) |
-| API pública con HTTPS | `https://tienda-mascotas-santibeta.alwaysdata.net/api/v1`. [Estado de la aplicación](https://tienda-mascotas-santibeta.alwaysdata.net/ready) |
-| Scramble en producción | [Interfaz](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) y [JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json). Inicia sesión en Breeze con una cuenta de administrador. |
-| Video | Pendiente de grabación y enlace. [Guion](GUION_VIDEO_CONOCIMIENTO.md) |
-| Presentación | [Presentación de Conocimiento](TIENDA_MASCOTAS_CONOCIMIENTO.pptx) |
+| Aplicación web en producción | [Tienda de Mascotas](https://tienda-mascotas-santibeta.alwaysdata.net) |
+| API REST v1 con HTTPS | [URL base de la API](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) · [Rutas y roles](../README.md#api) · [Estado de la aplicación](https://tienda-mascotas-santibeta.alwaysdata.net/ready) |
+| Scramble en producción | [Interfaz](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) |
+| OpenAPI JSON | [Especificación OpenAPI](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json) |
+| Video explicativo | [Ver video en Vidyard](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) · [Guion](GUION_VIDEO_CONOCIMIENTO.md) |
+| Presentación PowerPoint | [Descargar presentación final](Tienda_Mascotas_Presentacion_Final.pptx?raw=true) |
 | Evidencias y estado | [Matriz de control](CONTROL_CONOCIMIENTO.md) |
 | Colecciones | `bruno/`, `bruno-humo/` y `insomnia/` |
 
 ## Entrega privada de cuentas
 
-Se aprovisionó una cuenta de cada rol en producción y se comprobaron ambos accesos. Comparte URL, rol y credenciales en un canal privado acordado con el docente. Controla la vigencia y revoca tokens o deshabilita las cuentas al finalizar la evaluación. El informe, el video y el repositorio solo identifican el rol y el flujo de autenticación.
+Para acceder a Scramble y a OpenAPI JSON en producción, inicia sesión en Breeze con una cuenta de administrador.
 
-## Pendientes de los cuatro entregables
+Las cuentas de evaluación de administrador y empleado están listas para entregarlas al docente de forma privada en Q10. Controla su vigencia y revoca tokens o deshabilita las cuentas al finalizar la evaluación. El informe, el video y el repositorio solo identifican el rol y el flujo de autenticación.
 
-1. **GitHub.** La rama `main` está publicada. En **Settings → Collaborators → Add people**, invita al usuario de GitHub o al correo del docente. Tras la aceptación, comparte el enlace del repositorio privado que figura en la tabla.
-2. **API y Scramble.** Entregar las dos URLs de la tabla y compartir las cuentas de prueba de administrador y empleado por el canal privado acordado. El límite general ya está [verificado en Alwaysdata](RESULTADOS_PRUEBAS.md#límite-general-de-peticiones).
-3. **Video.** Grabar el recorrido del [guion](GUION_VIDEO_CONOCIMIENTO.md), mostrar la evidencia confirmada de Sentry y añadir el enlace.
-4. **Presentación.** Adjuntar el [PowerPoint](TIENDA_MASCOTAS_CONOCIMIENTO.pptx) o registrar su enlace de entrega.
+## Verificación manual en producción
+
+| Comprobación informada por el estudiante | Resultado |
+|---|---|
+| Inicio de sesión de administrador | Correcto |
+| Inicio de sesión de empleado | Correcto |
+| Acceso a Scramble como administrador | Permitido |
+| Acceso a Scramble como empleado | `403 Forbidden` |
+
+El límite general ya está [verificado en Alwaysdata](RESULTADOS_PRUEBAS.md#límite-general-de-peticiones).
+
+## Entrega al docente
+
+1. En GitHub, usa **Settings → Collaborators → Add people** para invitar al docente al repositorio privado. Comparte el [README con los entregables](../README.md#entregables--instrumento-conocimiento) cuando acepte la invitación.
+2. Comparte las credenciales de evaluación de administrador y empleado de forma privada en Q10.

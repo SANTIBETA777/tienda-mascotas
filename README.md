@@ -2,6 +2,22 @@
 
 Proyecto académico del instrumento de evaluación **Conocimiento de Fundamentos de Aplicaciones Móviles**. La API REST permite gestionar un catálogo por categorías, controlar existencias mediante movimientos de inventario y consultar indicadores y recursos de mascotas. Breeze proporciona el registro y la sesión web. Sanctum autentica a los clientes de la API con tokens Bearer.
 
+## Entregables — Instrumento Conocimiento
+
+| Entregable | Enlace |
+|---|---|
+| **Repositorio GitHub** | [SANTIBETA777/tienda-mascotas](https://github.com/SANTIBETA777/tienda-mascotas) |
+| **Aplicación web en producción** | [Tienda de Mascotas](https://tienda-mascotas-santibeta.alwaysdata.net) |
+| **API REST v1** | [URL base de la API](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) |
+| **Documentación Scramble** | [Interfaz de la API](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) |
+| **Documentación OpenAPI JSON** | [Especificación OpenAPI](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json) |
+| **Video explicativo** | [Ver video en Vidyard](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) |
+| **Presentación PowerPoint** | [Descargar presentación final](docs/Tienda_Mascotas_Presentacion_Final.pptx?raw=true) |
+
+Scramble y OpenAPI JSON en producción requieren iniciar sesión en la aplicación web con una cuenta de administrador. Las credenciales de evaluación se entregan al docente por un canal privado.
+
+`/api/v1` es el prefijo de la API. Consultarlo directamente devuelve `404`. Usa los endpoints descritos en la sección [API](#api).
+
 ## Tecnologías y requisitos
 
 - PHP 8.3, Laravel 13, Composer, Breeze con Blade y Laravel Sanctum.
