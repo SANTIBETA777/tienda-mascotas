@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
+use Psr\Log\NullLogger;
 use Tests\TestCase;
 
 class RecursosMascotasTest extends TestCase
@@ -73,6 +74,7 @@ class RecursosMascotasTest extends TestCase
     public function test_nontransient_errors_return_503_without_retries_or_upstream_messages(): void
     {
         Log::spy();
+        Log::shouldReceive('channel')->with('better_stack')->andReturn(new NullLogger);
         Http::fake([
             self::DOG_CEO => Http::response(['status' => 'error', 'message' => 'Detalle interno'], 404),
             self::CATAAS => Http::response('"Cat not found"', 404, ['Content-Type' => 'application/json']),

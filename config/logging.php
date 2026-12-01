@@ -1,5 +1,6 @@
 <?php
 
+use App\Logging\BetterStackHandler;
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
@@ -71,6 +72,21 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'max_files' => env('LOG_DAILY_DAYS', 14),
             'replace_placeholders' => true,
+        ],
+
+        'better_stack' => [
+            'driver' => 'monolog',
+            'handler' => BetterStackHandler::class,
+            'level' => 'info',
+        ],
+
+        'api_telemetry_local' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/api-operational.log'),
+            'level' => 'info',
+            'max_files' => 3,
+            'permission' => 0600,
+            'locking' => true,
         ],
 
         'monthly' => [

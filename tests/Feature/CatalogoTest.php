@@ -81,8 +81,9 @@ class CatalogoTest extends TestCase
     public function test_database_rejects_a_negative_price(): void
     {
         $categoria = $this->crearCategoria();
+        $constraintViolationCode = DB::connection()->isMaria() ? 4025 : 3819;
 
-        $this->assertMySqlRejects(3819, fn () => DB::table('productos')->insert([
+        $this->assertMySqlRejects($constraintViolationCode, fn () => DB::table('productos')->insert([
             ...$this->datosProducto(),
             'precio' => '-0.01',
             'categoria_id' => $categoria->id,

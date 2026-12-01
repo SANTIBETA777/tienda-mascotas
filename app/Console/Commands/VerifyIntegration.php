@@ -2,11 +2,10 @@
 
 namespace App\Console\Commands;
 
-use App\Services\OperationalTelemetry;
+use App\Logging\BetterStackHandler;
+use App\Services\BackblazeStorage;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -16,7 +15,7 @@ class VerifyIntegration extends Command
 
     protected $description = 'Emite una señal controlada al servicio indicado';
 
-    public function handle(OperationalTelemetry $telemetry): int
+    public function handle(BetterStackHandler $betterStack, BackblazeStorage $backblaze): int
     {
         if (app()->environment('testing')) {
             $this->error('Las pruebas automatizadas usan transportes simulados.');
@@ -26,9 +25,9 @@ class VerifyIntegration extends Command
 
         try {
             $verified = match ($this->argument('servicio')) {
-                'better-stack' => $telemetry->log(['message' => 'integracion.academica']) === true,
+                'better-stack' => $betterStack->sendProbe(),
                 'sentry' => $this->sentry(),
-                'b2' => $this->storage(),
+                'b2' => $backblaze->verify(),
                 'resend' => $this->mail(),
                 default => false,
             };
@@ -53,25 +52,14 @@ class VerifyIntegration extends Command
             return false;
         }
 
-        return \Sentry\captureException(new RuntimeException('Verificación académica controlada')) !== null;
-    }
-
-    private function storage(): bool
-    {
-        $disk = Storage::disk('s3');
-        $key = 'verificacion/'.Str::uuid().'.txt';
-        $content = 'Verificación académica de almacenamiento';
-        $written = false;
-        $matched = false;
-
-        try {
-            $written = $disk->put($key, $content, ['visibility' => 'private']);
-            $matched = $written && $disk->get($key) === $content;
-        } finally {
-            $deleted = $disk->delete($key);
+        $eventId = \Sentry\captureException(new RuntimeException('Verificación académica controlada'));
+        if ($eventId === null) {
+            return false;
         }
 
-        return $written && $matched && $deleted && $disk->missing($key);
+        $this->line('ID del evento de Sentry: '.$eventId);
+
+        return true;
     }
 
     private function mail(): bool

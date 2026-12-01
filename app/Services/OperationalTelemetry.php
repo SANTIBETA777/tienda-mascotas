@@ -9,28 +9,9 @@ use Sentry\Event;
 
 class OperationalTelemetry
 {
-    /** @param array{message: string, method?: string, route?: ?string, status?: int} $event */
-    public function log(array $event): ?bool
+    public function logApiRequest(string $method, ?string $route, int $status): void
     {
-        $url = config('services.better_stack.logs_url');
-        $token = config('services.better_stack.source_token');
-
-        if (! $token || ! $this->isHttpsUrl($url)) {
-            return null;
-        }
-
-        try {
-            $sent = Http::withToken($token)->connectTimeout(1)->timeout(2)->withoutRedirecting()
-                ->post($url, ['dt' => now()->toISOString(), ...$event])->status() === 202;
-        } catch (ConnectionException) {
-            $sent = false;
-        }
-
-        if (! $sent) {
-            Log::warning('Better Stack no confirmó la recepción del evento API.');
-        }
-
-        return $sent;
+        Log::channel('better_stack')->info('api.request', compact('method', 'route', 'status'));
     }
 
     public function heartbeat(): void
@@ -51,13 +32,27 @@ class OperationalTelemetry
         Log::warning('Better Stack no confirmó el heartbeat del scheduler.');
     }
 
-    public static function filterSentryEvent(Event $event): Event
+    public static function filterSentryEvent(Event $event): ?Event
     {
-        $type = ($event->getExceptions()[0] ?? null)?->getType() ?? 'Laravel';
+        $exception = $event->getExceptions()[0] ?? null;
+        if (! app()->environment('production') || ! $exception
+            || ! filter_var(ini_get('zend.exception_ignore_args'), FILTER_VALIDATE_BOOLEAN)) {
+            return null;
+        }
+
+        $type = $exception->getType();
+        if (! preg_match('/\A(?:[A-Za-z_][A-Za-z0-9_]*\\\\)*[A-Za-z_][A-Za-z0-9_]*\z/', $type)) {
+            $type = 'Throwable';
+        }
+        $release = config('sentry.release');
 
         return Event::createEvent($event->getId())
+            ->setTimestamp($event->getTimestamp())
             ->setLevel($event->getLevel())
             ->setMessage('Excepcion de Laravel')
+            ->setEnvironment('production')
+            ->setRelease(is_string($release) && preg_match('/\A[0-9a-f]{40}\z/', $release) ? $release : null)
+            ->setFingerprint(['tienda-mascotas-laravel', $type])
             ->setTags(['exception_type' => $type]);
     }
 

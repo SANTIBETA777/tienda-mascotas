@@ -63,6 +63,10 @@ return [
 
         'resend' => [
             'transport' => 'resend',
+            'from' => [
+                'address' => env('RESEND_FROM_ADDRESS', 'onboarding@resend.dev'),
+                'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
+            ],
         ],
 
         'sendmail' => [

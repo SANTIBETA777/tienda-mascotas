@@ -60,6 +60,23 @@ return [
             'report' => false,
         ],
 
+        'backblaze' => [
+            'driver' => 's3',
+            'key' => env('B2_KEY_ID'),
+            'secret' => env('B2_APPLICATION_KEY'),
+            'region' => env('B2_REGION'),
+            'bucket' => env('B2_BUCKET'),
+            'endpoint' => env('B2_ENDPOINT'),
+            'use_path_style_endpoint' => true,
+            'visibility' => 'private',
+            'http' => ['verify' => true, 'allow_redirects' => false, 'connect_timeout' => 5, 'timeout' => 90],
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'retries' => 0,
+            'throw' => true,
+            'report' => false,
+        ],
+
     ],
 
     /*
