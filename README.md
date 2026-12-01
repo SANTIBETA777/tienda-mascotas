@@ -49,7 +49,7 @@ Proyecto académico del instrumento de evaluación **Conocimiento de Fundamentos
 
 ## API
 
-La URL base local es `http://127.0.0.1:8000/api/v1`. Define `base_url` como el origen de Laravel, sin `/api/v1`, cuando uses la colección Bruno o las variables de esta guía.
+La URL base local es `http://127.0.0.1:8000/api/v1`. En producción usa `https://tienda-mascotas-santibeta.alwaysdata.net/api/v1`. Define `base_url` como el origen de Laravel, sin `/api/v1`, cuando uses la colección Bruno o las variables de esta guía.
 
 Envía `Accept: application/json` y, si hay cuerpo JSON, `Content-Type: application/json`. Inicia sesión en `POST /api/v1/login` con `email`, `password` y `device_name`. El campo `device_name` es obligatorio y se usa como nombre del token.
 
@@ -149,6 +149,8 @@ El Runner muestra las aserciones HTTP de cada petición. El flujo comprueba el l
 | `429` | Deja pasar al menos 60 segundos sin usar el login. Desde la misma IP, envía cinco solicitudes de login con datos inválidos dentro de un minuto y comprueba `422` en cada una. Envía la sexta en esa ventana. Debe devolver `429` y `Retry-After`. |
 
 En Bruno, `seguridad` incluye las solicitudes para estos errores. Las dos últimas preparan y comprueban el `429`. El límite de login es de cinco solicitudes por minuto por IP, incluidos los inicios de sesión válidos.
+
+Categorías, productos, movimientos de inventario y resumen comparten un límite de 60 solicitudes por minuto por usuario autenticado. Cuando se agota, la API devuelve `429` en JSON y la cabecera `Retry-After` indica cuántos segundos esperar. Las rutas de sesión y recursos externos conservan sus límites independientes.
 
 ## Scramble y pruebas automatizadas
 

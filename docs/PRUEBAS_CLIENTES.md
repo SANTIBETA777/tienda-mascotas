@@ -15,7 +15,7 @@ Comprueba en el importador que se conservaron los scripts de status y captura de
 - Tras borrar la salida, lista los movimientos del producto de prueba y elimina los restantes en orden descendente de ID antes del producto y la categoría. Usa el token administrador.
 - Revoca también el token administrador con `POST /api/v1/logout`. Ambos cierres devuelven `204`.
 
-La importación gráfica y el runner de Insomnia requieren validación en una instalación del cliente.
+La auditoría final verificó las 40 peticiones y 41 casos de prueba con Inso CLI 13.5.0. Para ejecutarlas en la terminal se usó una copia temporal en formato Insomnia con sus scripts nativos. La colección Postman permanece disponible para la importación gráfica y conserva los pasos auxiliares descritos arriba. [Resultados](RESULTADOS_PRUEBAS.md#auditoría-final-de-conocimiento).
 
 ## Contratos de proveedores
 

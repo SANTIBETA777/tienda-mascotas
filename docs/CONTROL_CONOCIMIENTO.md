@@ -1,31 +1,45 @@
-# Control del instrumento de Conocimiento
+# Matriz del instrumento de Conocimiento
 
-Fuente de alcance disponible: misión suministrada por el estudiante. La rúbrica íntegra del docente no apareció en los archivos del proyecto. Cada fila es un grupo con evidencia propia. Solo los grupos marcados **Verificado** computan en el porcentaje.
+Fuente: instrumento original **Conocimiento — Fundamentos de Aplicaciones Móviles**, del docente James Mosquera Rentería, archivo `1.Conocimiento (2).docx`. Las filas obligatorias agrupan las cláusulas del instrumento y sus entregables. Solo las filas **Verificado** cuentan para el indicador interno. El instrumento no asigna pesos ni porcentajes. La última sección recoge mejoras fuera del cálculo.
 
-| Requisito | Estado | Evidencia | Archivo o ruta | Prueba realizada | Acción pendiente | Responsable |
-|---|---|---|---|---|---|---|
-| Git y repositorio | Verificado | Rama main y origen verificados al inicio | Git | Comparación con origin/main | Publicar solo con autorización final | Codex |
-| Build Vite y lock npm | Verificado | Node 24.22.3, npm 11.19.1, manifiesto generado | package-lock.json, public/build | npm ci y npm run build | — | Codex |
-| Clon limpio y build de entrega | Verificado | Instalación aislada desde los dos locks y mismo SHA-256 del manifiesto | deploy/build.sh, docs/RESULTADOS_PRUEBAS.md | Clon local de c2371d5, Composer y Vite | — | Codex |
-| MySQL y aislamiento | Verificado | Base exclusiva validada por guard | tests/Support/TestDatabaseGuard.php | PHPUnit en tienda_mascotas_api_test | — | Codex |
-| Seguridad de cuentas y Breeze | Verificado | Alta web condicionada, seeder sin usuarios y aprovisionamiento oculto | routes/auth.php, ProvisionAdministrator | 99 pruebas, incluidas las nuevas restricciones | — | Codex |
-| Sanctum, roles, CRUD y filtros | Verificado | 26 operaciones con filtro por categoría y paginación | /api/v1, Resources, Policies | PHPUnit | — | Codex |
-| Recursos externos, caché y errores | Verificado | Cliente Laravel y errores controlados | RecursosMascotas, RecursosMascotasTest | PHPUnit | — | Codex |
-| Dog CEO y CATAAS en vivo | Verificado | HTTP 200 de ambos y caso 404 de cada proveedor | bruno/apis-publicas | cURL TLS y Bruno | — | Codex |
-| Scramble local y contrato | Verificado | OpenAPI 3.1 con 26 operaciones, filtro categoría y gate | docs/openapi.json, config/scramble.php | Exportación estricta y PHPUnit | — | Codex |
-| Suite Laravel | Verificado | 99 pruebas y 2.096 aserciones | tests/Feature | PHPUnit íntegro | — | Codex |
-| Bruno completo | Verificado | 40 peticiones y 41 aserciones; cero datos o tokens temporales | bruno/, docs/RESULTADOS_PRUEBAS.md | Motor de Bruno instalado en VS Code | — | Codex |
-| Humo para producción | Preparado | Dos corridas locales de ocho peticiones, una por rol | bruno-humo/ | 16 aserciones aprobadas y revocación comprobada | Repetir en el origen HTTPS real | Estudiante |
-| Colección Insomnia | Preparado | 40 solicitudes exportadas como Postman v2.1 | insomnia/ | JSON y conteo verificados | Importar y comprobar en Insomnia | Estudiante |
-| Sentry local | Verificado | SDK y filtrado por lista permitida | config/sentry.php, ProductionReadinessTest | Prueba del filtrado y versiones Composer | — | Codex |
-| Logs API y estado de BD | Verificado | Payload mínimo y disponibilidad | app/Http/Middleware, /ready | Http fake y prueba de /ready | — | Codex |
-| Sentry y Better Stack remotos | Preparado | Comandos de señal y heartbeat | docs/INTEGRACIONES.md | Faltan cuentas, origen y claves | Configurar y confirmar recepción | Estudiante |
-| B2 y Resend remotos | Preparado | SDK, variables y comandos de comprobación | docs/INTEGRACIONES.md | Faltan cuentas y verificación | Configurar, enviar y restaurar en entorno aislado | Estudiante |
-| Scheduler local | Verificado | Purga diaria con heartbeat opcional | routes/console.php | schedule:list | — | Codex |
-| Compatibilidad del destino SQL | Pendiente | Modelo verificado en MySQL 9.1; MySQL 8.4 y MariaDB por validar | deploy/compose.yaml | Sin servidor de destino | Ensayar migraciones y concurrencia | Estudiante |
-| Despliegue, HTTPS y respaldo | Preparado | Docker, configuración y guía | deploy/, docs/DESPLIEGUE.md | Sin entorno externo autorizado | Aprovisionar, desplegar y probar restauración | Estudiante |
-| Guion y entrega | Verificado | Guion de 14 minutos y ficha | docs/GUION_VIDEO_CONOCIMIENTO.md, docs/ENTREGA_CONOCIMIENTO.md | Revisión cruzada con flujos y rutas | — | Codex |
-| Diapositivas | Verificado | 11 diapositivas, tablas y dos diagramas | docs/TIENDA_MASCOTAS_CONOCIMIENTO.pptx | Lectura con python-pptx y comprobación de todos los XML | — | Codex |
-| Evidencia pública y video | Pendiente | Guion y sección de entrega | docs/ENTREGA_CONOCIMIENTO.md | Sin URL pública, ni video, ni paneles remotos | Publicar y grabar al verificar el host | Estudiante |
-| Preparación Flet | Verificado | Arquitectura, roles, diseño y APK previstos | docs/PLAN_FLET.md | Contrato contrastado con la API | — | Codex |
-| Rúbrica original | Pendiente | Se usó la misión suministrada | Documento del docente | Archivo original ausente del espacio de trabajo | Adjuntar si se requiere contraste formal | Estudiante |
+**Corte de la auditoría final.** 20 de 23 grupos obligatorios verificados (**87,0 %**), dos parciales y uno pendiente. Los requisitos técnicos y la publicación del repositorio quedaron verificados. Las acciones de entrega están en la [ficha de entrega](ENTREGA_CONOCIMIENTO.md).
+
+## Requisitos obligatorios
+
+| Requisito | Estado | Evidencia | Acción para cerrar |
+|---|---|---|---|
+| Escenario asignado del Anexo A | Verificado | Ejercicio 4, Tienda de mascotas, en el documento original `6.practica en clases (2).docx`. Los modelos y la relación 1:N, los filtros de catálogo y la actualización de existencias se contrastaron con el código y las pruebas existentes. [Detalle](RESULTADOS_PRUEBAS.md#auditoría-final-de-conocimiento). | — |
+| Explorar dos APIs públicas y documentar sus peticiones | Verificado | Dog CEO y CATAAS, con casos válidos y de error en [bruno/apis-publicas](../bruno/apis-publicas) y [README](../README.md). | — |
+| Integrar una API externa útil mediante Laravel | Verificado | `RecursosMascotas` utiliza el cliente HTTP, tiempos de espera, reintentos y caché. Laravel expone los recursos en un endpoint propio. | — |
+| Respuesta controlada y registro visible cuando falle un proveedor | Verificado | Una petición HTTP interna al release de Alwaysdata, con fallo simulado de ambos proveedores, devolvió `503` y produjo dos avisos locales. Better Stack aceptó `api.request` con HTTP `202`. El estudiante confirmó `GET api/v1/recursos-mascotas` con estado `503` el 30/11/2026 a las 22:39:17 de Bogotá. | Mostrar la evidencia en el video. |
+| Estructura REST versionada y separación entre web y API | Verificado | `routes/api.php`, controladores `Api/V1`, Form Requests, API Resources y policies en el repositorio. | — |
+| CRUD de entidad principal, clasificación y regla especial | Verificado | Productos, categorías y movimientos tienen listado, detalle, creación, actualización y eliminación. El contrato contiene 26 operaciones. | — |
+| Paginación, filtros, resumen y endpoint de recursos externos | Verificado | Consultas cubiertas con datos de base aislada y pruebas de humo del API desplegado. [Resultados](RESULTADOS_PRUEBAS.md). | Mostrar filtros y paginación con datos en el video. |
+| Breeze, usuarios compartidos y ciclo de autenticación con Sanctum | Verificado | Login con `email`, `password` y `device_name`, perfil y rol en `/me`, expiración configurada y revocación de la sesión API comprobada. Las rutas v1 distintas de login exigen Sanctum. | — |
+| Purga de tokens expirados | Verificado | Tarea 40558 en Alwaysdata y `sanctum:prune-expired --hours=24` en el scheduler. [Resultados](RESULTADOS_PRUEBAS.md). | — |
+| Autorización, validación, códigos JSON y protección de campos | Verificado | Policies para ambos roles, Form Requests y API Resources. Bruno y PHPUnit cubren `401`, `403`, `404`, `422` y `429`. | — |
+| Límite general de la API con un umbral más estricto para login | Verificado | Categorías, productos, movimientos y resumen comparten 60 solicitudes por minuto por usuario. Alwaysdata devolvió `200` a las primeras 60 y `429` en JSON con `Retry-After` en los cuatro módulos. El login conserva 5 por minuto por IP, verificado en PHPUnit. Scramble documenta los nuevos `429`. [Pruebas del límite](RESULTADOS_PRUEBAS.md#límite-general-de-peticiones). | — |
+| API en producción con HTTPS y `APP_DEBUG=false` | Verificado | Humo HTTPS para roles administrador y empleado y configuración de producción comprobada en Alwaysdata. | Verificar disponibilidad al entregar. |
+| Scramble con el gate y autenticación Bearer documentada | Verificado | OpenAPI y la interfaz responden para administrador en producción. El acceso sin autorización se comprobó. [Resultados](RESULTADOS_PRUEBAS.md). | — |
+| Bruno en el repositorio con entornos local y producción | Verificado | Colección, carpeta de APIs públicas, tokens por variable y entornos `Local`, `Producción` y `Pruebas`. Bruno CLI 4.4.0 aprobó 40 peticiones y 41 casos de prueba en la auditoría final. | — |
+| Ejecutar las mismas peticiones en Insomnia | Verificado | Inso CLI 13.5.0 ejecutó las mismas 40 peticiones de la colección exportada y aprobó 41 casos de prueba. La prueba usó una copia temporal en formato Insomnia y la base aislada. [Detalle](RESULTADOS_PRUEBAS.md#auditoría-final-de-conocimiento). | — |
+| Registros de la API en Better Stack | Verificado | Solicitud real registrada, HTTP `202` de ingestión y eventos confirmados en Live Tail. | — |
+| Sentry operativo y evidencia de un error originado en la API | Verificado | Una petición HTTP interna a la API del release de Alwaysdata devolvió `500` por una excepción controlada. El estudiante confirmó el evento `959ae87711294ae096c06e33d9793f52`, entorno `production`, nivel `error` y tipo `RuntimeException`. | Mostrar el evento en el video. |
+| Backblaze B2 en producción | Verificado | Alwaysdata confirmó el bucket privado, el prefijo `verificacion/` y los permisos efectivos `readFiles`, `writeFiles` y `deleteFiles`. Laravel subió el objeto sintético, confirmó su SHA-256 al leerlo y eliminó su versión exacta. Release `backblaze-b2-01a22f02bdf28109` activo y sitio saludable. [Resultados](RESULTADOS_PRUEBAS.md). | — |
+| Resend en producción | Verificado | Laravel envió un correo controlado desde Alwaysdata con Resend Free. El estudiante confirmó la recepción en su buzón. Release `resend-01a22f69cf9522ce` activo. [Resultados](RESULTADOS_PRUEBAS.md). | — |
+| Repositorio GitHub, README, commits en español y enlace de entrega | Verificado | Rama `main` publicada y comprobada directamente en el [repositorio privado](https://github.com/SANTIBETA777/tienda-mascotas). Incluye el historial en español, la sección [API del README](../README.md), las colecciones y el enlace en la ficha. La revisión previa comprobó los archivos y las plantillas. | Invitar al docente y compartir el enlace. |
+| Entregar URL de API, Scramble y acceso de evaluación por rol | Parcial | URLs y accesos de los dos roles ya se probaron. [Ficha de entrega](ENTREGA_CONOCIMIENTO.md). | Completar la ficha y compartir las credenciales de evaluación por un canal privado. |
+| Video explicativo y enlace | Pendiente | [Guion preparado](GUION_VIDEO_CONOCIMIENTO.md). | Grabar la presentación, las APIs externas y su fallo controlado, el recorrido del código, autenticación, errores HTTP, filtros, paginación, Scramble y el evento de API en Sentry. Adjuntar el enlace. Duración recomendada de 10 a 15 minutos. |
+| Presentación y enlace | Parcial | [PowerPoint](TIENDA_MASCOTAS_CONOCIMIENTO.pptx) con propósito, proveedores, diagramas, tabla de rutas y roles, seguridad y conclusiones. | Adjuntar el enlace de entrega. |
+
+## Mejoras opcionales
+
+Estas mejoras se conservan cuando existen y quedan fuera del cálculo académico.
+
+| Mejora | Estado actual |
+|---|---|
+| Cifrado y restauración de respaldos B2, custodia de la identidad y copias externas | Recuperación sintética ya verificada. La custodia de la identidad se conserva. |
+| Respaldos de datos reales, usuario de exportación MariaDB y programación automática | Respaldos deshabilitados. Ninguna de estas acciones es necesaria para cerrar B2 en este instrumento. |
+| Creación de claves administrativas, uso o rotación de la clave maestra | Procedimiento cancelado. La prueba académica reutiliza una clave estándar emitida en el panel. |
+| Heartbeat adicional de Better Stack, controles de recuperación y verificación ampliada de infraestructura | Las pruebas ya realizadas permanecen en [resultados](RESULTADOS_PRUEBAS.md). |
+| App Android con Flet y APK | Corresponde a las actividades de Desempeño y Producto de la guía. |
