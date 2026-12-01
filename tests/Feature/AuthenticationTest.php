@@ -200,6 +200,43 @@ class AuthenticationTest extends TestCase
         $this->assertModelExists($token->accessToken);
     }
 
+    public function test_rate_limits_catalog_inventory_and_summary_with_a_shared_user_quota(): void
+    {
+        $this->freezeSecond();
+        $user = User::factory()->create();
+        $token = $user->createToken('first')->plainTextToken;
+        $secondToken = $user->createToken('second')->plainTextToken;
+        $otherUserToken = User::factory()->create()->createToken('first')->plainTextToken;
+        $paths = [
+            '/api/v1/categorias',
+            '/api/v1/productos',
+            '/api/v1/movimientos-inventario',
+            '/api/v1/resumen',
+        ];
+
+        for ($round = 0; $round < 15; $round++) {
+            foreach ($paths as $path) {
+                $this->sendTokenRequest('GET', $path, $token)
+                    ->assertOk()
+                    ->assertHeader('X-RateLimit-Limit', '60');
+            }
+        }
+
+        foreach ($paths as $path) {
+            $this->sendTokenRequest('GET', $path, $secondToken)
+                ->assertTooManyRequests()
+                ->assertHeader('Retry-After', '60')
+                ->assertHeader('X-RateLimit-Remaining', '0')
+                ->assertJsonStructure(['message']);
+        }
+
+        $this->sendTokenRequest('GET', '/api/v1/me', $token)->assertOk();
+        $this->sendTokenRequest('GET', '/api/v1/resumen', $otherUserToken)->assertOk();
+
+        $this->travel(61)->seconds();
+        $this->sendTokenRequest('GET', '/api/v1/resumen', $token)->assertOk();
+    }
+
     private function register(): TestResponse
     {
         $this->authenticateAdministrator();

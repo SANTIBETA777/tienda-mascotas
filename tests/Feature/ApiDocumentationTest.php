@@ -113,17 +113,17 @@ class ApiDocumentationTest extends TestCase
             '/me' => ['get' => [200, 401, 429]],
             '/user' => ['get' => [200, 401, 429]],
             '/logout' => ['post' => [204, 401, 429]],
-            '/categorias' => ['get' => [200, 401, 403, 422], 'post' => [201, 401, 403, 422]],
-            '/categorias/{categoria}' => ['get' => [200, 401, 403, 404], 'put' => [200, 401, 403, 404, 422], 'patch' => [200, 401, 403, 404, 422], 'delete' => [204, 401, 403, 404, 409]],
-            '/productos' => ['get' => [200, 401, 403, 422], 'post' => [201, 401, 403, 422]],
-            '/productos/{producto}' => ['get' => [200, 401, 403, 404], 'put' => [200, 401, 403, 404, 422], 'patch' => [200, 401, 403, 404, 422], 'delete' => [204, 401, 403, 404]],
-            '/productos/{producto}/stock' => ['patch' => [200, 401, 403, 404, 422]],
-            '/movimientos-inventario' => ['get' => [200, 401, 403, 422], 'post' => [201, 401, 403, 422]],
+            '/categorias' => ['get' => [200, 401, 403, 422, 429], 'post' => [201, 401, 403, 422, 429]],
+            '/categorias/{categoria}' => ['get' => [200, 401, 403, 404, 429], 'put' => [200, 401, 403, 404, 422, 429], 'patch' => [200, 401, 403, 404, 422, 429], 'delete' => [204, 401, 403, 404, 409, 429]],
+            '/productos' => ['get' => [200, 401, 403, 422, 429], 'post' => [201, 401, 403, 422, 429]],
+            '/productos/{producto}' => ['get' => [200, 401, 403, 404, 429], 'put' => [200, 401, 403, 404, 422, 429], 'patch' => [200, 401, 403, 404, 422, 429], 'delete' => [204, 401, 403, 404, 429]],
+            '/productos/{producto}/stock' => ['patch' => [200, 401, 403, 404, 422, 429]],
+            '/movimientos-inventario' => ['get' => [200, 401, 403, 422, 429], 'post' => [201, 401, 403, 422, 429]],
             '/movimientos-inventario/{movimiento}' => [
-                'get' => [200, 401, 403, 404], 'put' => [200, 401, 403, 404, 409, 422],
-                'patch' => [200, 401, 403, 404, 409, 422], 'delete' => [204, 401, 403, 404, 422],
+                'get' => [200, 401, 403, 404, 429], 'put' => [200, 401, 403, 404, 409, 422, 429],
+                'patch' => [200, 401, 403, 404, 409, 422, 429], 'delete' => [204, 401, 403, 404, 422, 429],
             ],
-            '/resumen' => ['get' => [200, 401]],
+            '/resumen' => ['get' => [200, 401, 429]],
             '/recursos-mascotas' => ['get' => [200, 401, 429, 503]],
         ];
         foreach ($codes as $path => $operations) {
@@ -150,8 +150,7 @@ class ApiDocumentationTest extends TestCase
         $this->assertSame(['producto_id', 'tipo', 'cantidad', 'motivo'], $movimiento['required']);
         $this->assertArrayNotHasKey('usuario_id', $movimiento['properties']);
         $this->assertArrayNotHasKey('required', $this->body($spec, '/movimientos-inventario/{movimiento}', 'patch'));
-        $this->assertSame('string', $paths['/resumen']['get']['responses'][200]['content']['application/json']['schema']
-            ['properties']['data']['properties']['valor_total_inventario']['type']);
+        $this->assertSame('string', $paths['/resumen']['get']['responses'][200]['content']['application/json']['schema']['properties']['data']['properties']['valor_total_inventario']['type']);
         $this->assertSame(['nombre', 'tipo_mascota'], $this->body($spec, '/categorias/{categoria}', 'put')['required']);
         $this->assertSame(['nombre', 'marca', 'precio', 'stock', 'categoria_id'], $this->body($spec, '/productos/{producto}', 'put')['required']);
         $this->assertArrayNotHasKey('required', $this->body($spec, '/categorias/{categoria}', 'patch'));

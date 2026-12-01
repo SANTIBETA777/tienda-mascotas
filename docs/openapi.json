@@ -735,6 +735,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -797,6 +826,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -855,6 +913,35 @@
                                         "updated_at": "2026-11-29T14:00:00.000000Z"
                                     }
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },
@@ -929,6 +1016,35 @@
                                         "updated_at": "2026-11-29T14:00:00.000000Z"
                                     }
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },
@@ -1023,6 +1139,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -1079,6 +1224,35 @@
                                         "message"
                                     ]
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },
@@ -1371,6 +1545,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -1441,6 +1644,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -1506,6 +1738,35 @@
                                         "updated_at": "2026-11-29T14:00:00.000000Z"
                                     }
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },
@@ -1588,6 +1849,35 @@
                                         "updated_at": "2026-11-29T14:00:00.000000Z"
                                     }
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },
@@ -1715,6 +2005,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -1772,6 +2091,35 @@
                 "responses": {
                     "204": {
                         "description": "Operaci\u00f3n exitosa sin cuerpo."
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -2080,6 +2428,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -2164,6 +2541,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "403": {
                         "$ref": "#/components/responses/AuthorizationException"
                     },
@@ -2242,6 +2648,35 @@
                                         "updated_at": "2026-11-29T14:00:00.000000Z"
                                     }
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },
@@ -2338,6 +2773,35 @@
                                         "updated_at": "2026-11-29T14:00:00.000000Z"
                                     }
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },
@@ -2470,6 +2934,35 @@
                             }
                         }
                     },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
+                    },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
                     },
@@ -2506,6 +2999,35 @@
                 "responses": {
                     "204": {
                         "description": "Operaci\u00f3n exitosa sin cuerpo."
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
+                            }
+                        }
                     },
                     "404": {
                         "$ref": "#/components/responses/ModelNotFoundException"
@@ -2598,6 +3120,35 @@
                                         "updated_at": "2026-11-29T14:00:00.000000Z"
                                     }
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },
@@ -2937,6 +3488,35 @@
                                         "total_movimientos_salida": 0
                                     }
                                 }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Se super\u00f3 el l\u00edmite de solicitudes. Reintenta cuando termine la ventana.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        },
+                        "headers": {
+                            "Retry-After": {
+                                "description": "Segundos que faltan para poder reintentar.",
+                                "schema": {
+                                    "type": "integer",
+                                    "minimum": 0
+                                },
+                                "example": 30
                             }
                         }
                     },

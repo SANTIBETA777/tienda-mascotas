@@ -26,7 +26,7 @@ Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
         });
     });
 
-    Route::middleware('auth:sanctum')
+    Route::middleware(['auth:sanctum', 'throttle:60,1,api-v1-operaciones'])
         ->where(['categoria' => '[0-9]+', 'producto' => '[0-9]+', 'movimiento' => '[0-9]+'])
         ->group(function () {
             Route::apiResource('categorias', CategoriaController::class)
@@ -53,7 +53,8 @@ Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
                 ->middlewareFor('update', 'can:update,movimiento')
                 ->middlewareFor('destroy', 'can:delete,movimiento');
             Route::get('resumen', ResumenController::class)->name('resumen.index');
-            Route::get('recursos-mascotas', RecursosMascotasController::class)
-                ->middleware('throttle:30,1,recursos-mascotas')->name('recursos-mascotas.index');
         });
+
+    Route::get('recursos-mascotas', RecursosMascotasController::class)
+        ->middleware(['auth:sanctum', 'throttle:30,1,recursos-mascotas'])->name('recursos-mascotas.index');
 });
