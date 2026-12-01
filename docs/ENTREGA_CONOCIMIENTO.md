@@ -2,7 +2,7 @@
 
 | Entregable | Ubicación |
 |---|---|
-| Código fuente | [Repositorio privado](https://github.com/SANTIBETA777/tienda-mascotas) |
+| Código fuente | [Repositorio público](https://github.com/SANTIBETA777/tienda-mascotas) |
 | Aplicación web en producción | [Tienda de Mascotas](https://tienda-mascotas-santibeta.alwaysdata.net) |
 | API REST v1 con HTTPS | [URL base de la API](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) · [Rutas y roles](../README.md#api) · [Estado de la aplicación](https://tienda-mascotas-santibeta.alwaysdata.net/ready) |
 | Scramble en producción | [Interfaz](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) |
@@ -31,5 +31,5 @@ El límite general ya está [verificado en Alwaysdata](RESULTADOS_PRUEBAS.md#lí
 
 ## Entrega al docente
 
-1. En GitHub, usa **Settings → Collaborators → Add people** para invitar al docente al repositorio privado. Comparte el [README con los entregables](../README.md#entregables--instrumento-conocimiento) cuando acepte la invitación.
+1. Comparte el [README con los entregables](../README.md#entregables--instrumento-conocimiento). El docente puede abrir el repositorio público y descargar la presentación sin invitación.
 2. Comparte las credenciales de evaluación de administrador y empleado de forma privada en Q10.
