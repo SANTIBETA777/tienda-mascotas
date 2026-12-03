@@ -6,6 +6,25 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreProductoRequest extends FormRequest
 {
+    protected function prepareForValidation(): void
+    {
+        if (! $this->routeIs('web.productos.store') || $this->isJson()) {
+            return;
+        }
+
+        foreach (['categoria_id', 'stock'] as $campo) {
+            $valor = $this->post($campo);
+            if (! is_string($valor) || ! ctype_digit($valor)) {
+                continue;
+            }
+
+            $entero = filter_var(ltrim($valor, '0') ?: '0', FILTER_VALIDATE_INT);
+            if ($entero !== false) {
+                $this->merge([$campo => $entero]);
+            }
+        }
+    }
+
     public function rules(): array
     {
         return [

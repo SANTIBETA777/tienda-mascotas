@@ -9,14 +9,11 @@ use App\Http\Requests\UpdateProductoRequest;
 use App\Http\Requests\UpdateProductoStockRequest;
 use App\Http\Resources\ProductoResource;
 use App\Models\Producto;
-use App\Models\User;
 use App\Services\Inventario;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Illuminate\Validation\ValidationException;
 
 class ProductoController extends Controller
 {
@@ -56,7 +53,7 @@ class ProductoController extends Controller
 
     public function store(StoreProductoRequest $request): JsonResponse
     {
-        $producto = $this->save(null, $request->validated(), $request->user(), 'Stock inicial');
+        $producto = $this->inventario->crearProducto($request->validated(), $request->user());
 
         return (new ProductoResource($producto->refresh()->load('categoria')))->response()->setStatusCode(201);
     }
@@ -68,14 +65,14 @@ class ProductoController extends Controller
 
     public function update(UpdateProductoRequest $request, Producto $producto): ProductoResource
     {
-        $producto = $this->save($producto->id, $request->validated(), $request->user(), 'Ajuste por edición de producto');
+        $producto = $this->inventario->guardarProducto($producto->id, $request->validated(), $request->user(), 'Ajuste por edición de producto');
 
         return new ProductoResource($producto->load('categoria'));
     }
 
     public function updateStock(UpdateProductoStockRequest $request, Producto $producto): ProductoResource
     {
-        $producto = $this->save($producto->id, $request->validated(), $request->user(), 'Ajuste de stock');
+        $producto = $this->inventario->guardarProducto($producto->id, $request->validated(), $request->user(), 'Ajuste de stock');
 
         return new ProductoResource($producto->load('categoria'));
     }
@@ -85,21 +82,5 @@ class ProductoController extends Controller
         $producto->delete();
 
         return response()->noContent();
-    }
-
-    private function save(?int $id, array $data, User $usuario, string $motivo): Producto
-    {
-        try {
-            return $this->inventario->guardarProducto($id, $data, $usuario, $motivo);
-        } catch (QueryException $exception) {
-            if ((int) ($exception->errorInfo[1] ?? 0) !== 1452
-                || ! str_contains($exception->errorInfo[2] ?? '', 'productos_categoria_id_foreign')) {
-                throw $exception;
-            }
-
-            throw ValidationException::withMessages([
-                'categoria_id' => 'La categoría seleccionada ya no existe.',
-            ]);
-        }
     }
 }

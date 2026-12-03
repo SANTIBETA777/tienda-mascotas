@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -12,24 +13,43 @@ class Inventario
 {
     public const STOCK_MAXIMO = 4294967295;
 
+    /**
+     * @param  array{nombre: string, marca: string, precio: int|float|string, stock?: int, categoria_id: int}  $datos
+     */
+    public function crearProducto(array $datos, User $usuario): Producto
+    {
+        return $this->guardarProducto(null, $datos, $usuario, 'Stock inicial');
+    }
+
     public function guardarProducto(?int $id, array $datos, User $usuario, string $motivo): Producto
     {
-        return DB::transaction(function () use ($id, $datos, $usuario, $motivo): Producto {
-            $producto = $id === null ? new Producto : Producto::query()->lockForUpdate()->findOrFail($id);
-            $stockAnterior = (int) $producto->stock;
-            $producto->fill($datos)->save();
-            $diferencia = (int) $producto->stock - $stockAnterior;
+        try {
+            return DB::transaction(function () use ($id, $datos, $usuario, $motivo): Producto {
+                $producto = $id === null ? new Producto : Producto::query()->lockForUpdate()->findOrFail($id);
+                $stockAnterior = (int) $producto->stock;
+                $producto->fill($datos)->save();
+                $diferencia = (int) $producto->stock - $stockAnterior;
 
-            if ($diferencia !== 0) {
-                $this->guardarMovimiento($producto, $usuario, [
-                    'tipo' => $diferencia > 0 ? MovimientoInventario::ENTRADA : MovimientoInventario::SALIDA,
-                    'cantidad' => abs($diferencia),
-                    'motivo' => $motivo,
-                ]);
+                if ($diferencia !== 0) {
+                    $this->guardarMovimiento($producto, $usuario, [
+                        'tipo' => $diferencia > 0 ? MovimientoInventario::ENTRADA : MovimientoInventario::SALIDA,
+                        'cantidad' => abs($diferencia),
+                        'motivo' => $motivo,
+                    ]);
+                }
+
+                return $producto;
+            }, 3);
+        } catch (QueryException $exception) {
+            if ((int) ($exception->errorInfo[1] ?? 0) !== 1452
+                || ! str_contains($exception->errorInfo[2] ?? '', 'productos_categoria_id_foreign')) {
+                throw $exception;
             }
 
-            return $producto;
-        }, 3);
+            throw ValidationException::withMessages([
+                'categoria_id' => 'La categoría seleccionada ya no existe.',
+            ]);
+        }
     }
 
     public function registrar(array $datos, User $usuario): MovimientoInventario
