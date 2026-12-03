@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\RecursosMascotasResource;
 use App\Services\RecursosMascotas;
 use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
@@ -25,7 +26,7 @@ class RecursosMascotasController extends Controller
             }
         }
 
-        $contenido = ['data' => $data, 'errores' => (object) $errores];
+        $contenido = ['data' => RecursosMascotasResource::make($data)->resolve(), 'errores' => (object) $errores];
 
         if (count($errores) === count($data)) {
             return response()->json($contenido, 503);

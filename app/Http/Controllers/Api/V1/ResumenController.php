@@ -3,14 +3,17 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ResumenResource;
 use App\Models\Categoria;
 use App\Models\MovimientoInventario;
 use App\Models\Producto;
+use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 
 class ResumenController extends Controller
 {
+    #[Response(type: 'array{data: array{total_categorias: int, total_productos: int, productos_disponibles: int, productos_agotados: int, total_unidades: int, valor_total_inventario: string, total_movimientos_entrada: int, total_movimientos_salida: int}}')]
     public function __invoke(): JsonResponse
     {
         $categorias = Categoria::query()->selectRaw('COUNT(*) AS total_categorias');
@@ -31,15 +34,6 @@ class ResumenController extends Controller
             ->crossJoinSub($categorias, 'categorias_totales')
             ->crossJoinSub($movimientos, 'movimientos_totales')->first();
 
-        return response()->json(['data' => [
-            'total_categorias' => (int) $totales->total_categorias,
-            'total_productos' => (int) $totales->total_productos,
-            'productos_disponibles' => (int) $totales->productos_disponibles,
-            'productos_agotados' => (int) $totales->productos_agotados,
-            'total_unidades' => (int) $totales->total_unidades,
-            'valor_total_inventario' => (string) $totales->valor_total_inventario,
-            'total_movimientos_entrada' => (int) $totales->total_movimientos_entrada,
-            'total_movimientos_salida' => (int) $totales->total_movimientos_salida,
-        ]]);
+        return response()->json(['data' => ResumenResource::make($totales)->resolve()]);
     }
 }

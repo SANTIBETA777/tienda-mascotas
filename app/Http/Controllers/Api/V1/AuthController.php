@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\LoginRequest;
+use App\Http\Requests\Api\V1\RegisterRequest;
+use App\Http\Resources\UserResource;
 use App\Models\User;
+use Dedoc\Scramble\Attributes\Response as OpenApiResponse;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,21 +20,10 @@ use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
-    // Bcrypt works with at most 72 bytes and rejects null bytes.
-    private const PASSWORD_RULES = ['bail', 'required', 'string', 'regex:/\A[^\x00]{1,72}\z/'];
-
-    private const PASSWORD_MESSAGES = [
-        'password.regex' => 'La contraseña debe ocupar como máximo 72 bytes y no puede contener bytes nulos.',
-    ];
-
-    public function register(Request $request): JsonResponse
+    #[OpenApiResponse(status: 201, type: "array{user: User, access_token: string, token_type: 'Bearer'}")]
+    public function register(RegisterRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['bail', 'required', 'string', 'email', 'max:191', 'unique:users,email'],
-            'password' => [...self::PASSWORD_RULES, 'min:8', 'confirmed'],
-        ], self::PASSWORD_MESSAGES);
-
+        $validated = $request->validated();
         $validated['password'] = Hash::make($validated['password']);
 
         return DB::transaction(function () use ($validated): JsonResponse {
@@ -47,6 +39,7 @@ class AuthController extends Controller
         });
     }
 
+    #[OpenApiResponse(type: "array{user: User, access_token: string, token_type: 'Bearer'}")]
     public function login(LoginRequest $request): JsonResponse
     {
         $guard = Auth::guard('web');
@@ -60,11 +53,13 @@ class AuthController extends Controller
         return $this->tokenResponse($guard->user(), $request->validated('device_name'));
     }
 
+    #[OpenApiResponse(type: User::class)]
     public function me(Request $request): JsonResponse
     {
-        return response()->json($request->user());
+        return response()->json(UserResource::make($request->user())->resolve($request));
     }
 
+    #[OpenApiResponse(type: User::class)]
     public function user(Request $request): JsonResponse
     {
         return $this->me($request);
@@ -84,7 +79,7 @@ class AuthController extends Controller
     private function tokenResponse(User $user, string $deviceName, int $status = 200): JsonResponse
     {
         return response()->json([
-            'user' => $user,
+            'user' => UserResource::make($user)->resolve(),
             'access_token' => (string) $user->createToken(
                 $deviceName,
                 expiresAt: now()->addMinutes(config('sanctum.expiration')),
