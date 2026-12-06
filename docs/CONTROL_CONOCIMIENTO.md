@@ -2,9 +2,13 @@
 
 Fuente: instrumento original **Conocimiento — Fundamentos de Aplicaciones Móviles**, del docente James Mosquera Rentería, archivo `1.Conocimiento (2).docx`. Las filas obligatorias agrupan las cláusulas del instrumento y sus entregables. Solo las filas **Verificado** cuentan para el indicador interno. El instrumento no asigna pesos ni porcentajes. La última sección recoge mejoras fuera del cálculo.
 
-**Corte de la auditoría final.** 20 de 23 grupos obligatorios verificados (**87,0 %**), dos parciales y uno pendiente. Los requisitos técnicos y la publicación del repositorio quedaron verificados. Las acciones de entrega están en la [ficha de entrega](ENTREGA_CONOCIMIENTO.md).
+**Cierre de la verificación.** El README reúne el video y la presentación final. El control registra 22 de 23 grupos verificados y uno parcial. Las credenciales de evaluación están disponibles para entregarlas al docente de forma privada en Q10. La auditoría repitió la suite Laravel en su base aislada, con 118 pruebas aprobadas, una omitida y 2.450 aserciones. Producción respondió por HTTPS con `200` en `/ready`, `401` en `/api/v1/me` y `403` en Scramble sin autorización.
 
-**Cierre de la verificación.** El README reúne el video y la presentación final. El control registra 22 de 23 grupos verificados (**95,7 %**) y uno parcial. Las credenciales de evaluación están disponibles para entregarlas al docente de forma privada en Q10.
+## Cierre del incidente de acceso
+
+El 6 de diciembre de 2026 se cambió la contraseña de la cuenta administradora de evaluación en producción mediante el hash de Laravel. Se invalidaron sus sesiones web, accesos recordados y tokens de Sanctum. La sesión y el acceso recordado anteriores redirigieron al formulario de ingreso. El token anterior recibió `401` y la contraseña anterior fue rechazada por Breeze y por el servicio de autenticación de Flet.
+
+La contraseña nueva funcionó en ambos flujos. Se cerró la sesión web de verificación y se revocó el token temporal de Flet. La cuenta quedó con cero sesiones web y cero tokens de Sanctum activos. La entrega del acceso actualizado al docente sigue pendiente por el canal privado indicado en Q10.
 
 ## Requisitos obligatorios
 
@@ -44,4 +48,3 @@ Estas mejoras se conservan cuando existen y quedan fuera del cálculo académico
 | Respaldos de datos reales, usuario de exportación MariaDB y programación automática | Respaldos deshabilitados. Ninguna de estas acciones es necesaria para cerrar B2 en este instrumento. |
 | Creación de claves administrativas, uso o rotación de la clave maestra | Procedimiento cancelado. La prueba académica reutiliza una clave estándar emitida en el panel. |
 | Heartbeat adicional de Better Stack, controles de recuperación y verificación ampliada de infraestructura | Las pruebas ya realizadas permanecen en [resultados](RESULTADOS_PRUEBAS.md). |
-| App Android con Flet y APK | Corresponde a las actividades de Desempeño y Producto de la guía. |

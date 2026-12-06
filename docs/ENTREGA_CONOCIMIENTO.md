@@ -18,6 +18,8 @@ Para acceder a Scramble y a OpenAPI JSON en producción, inicia sesión en Breez
 
 Las cuentas de evaluación de administrador y empleado están listas para entregarlas al docente de forma privada en Q10. Controla su vigencia y revoca tokens o deshabilita las cuentas al finalizar la evaluación. El informe, el video y el repositorio solo identifican el rol y el flujo de autenticación.
 
+La cuenta administradora de evaluación requiere la contraseña actualizada el 6 de diciembre de 2026. Sus accesos anteriores se invalidaron y la comprobación cerró las sesiones y tokens temporales. Usa el acceso actualizado para la entrega privada al docente.
+
 ## Verificación manual en producción
 
 | Comprobación informada por el estudiante | Resultado |
