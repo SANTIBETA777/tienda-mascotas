@@ -1,6 +1,6 @@
 # Matriz final de Desempeño
 
-Fuentes normativas: `1.Conocimiento (2).docx`, `2.Desempeno (2).docx` y el Ejercicio 4 de `6.practica en clases (2).docx`. Los identificadores agrupan cláusulas relacionadas. Las citas de los requisitos previamente parciales se conservan en la tabla.
+Fuentes normativas: `1.Conocimiento (2).docx`, `2.Desempeno (2).docx` y el Ejercicio 4 de `6.practica en clases (2).docx`. Los identificadores agrupan cláusulas relacionadas.
 
 **Criterio de evidencia.** La integración real en Windows se ejecutó contra la API de producción. La prueba controlada verifica el comportamiento de Flet ante fallos inducidos localmente. La prueba automatizada de períodos cruzados cubre el cambio de año y varios meses con actividad. En producción se registró actividad únicamente en el período real de evaluación. Android en modo desarrollo se registra por separado de una aplicación instalada.
 
@@ -49,15 +49,15 @@ Fuentes normativas: `1.Conocimiento (2).docx`, `2.Desempeno (2).docx` y el Ejerc
 | D41 | Uso efectivo de la API v1 de producción y navegación entre pantallas. | Las pantallas y el acceso por rol se verificaron en Windows contra producción. El administrador recorrió Dashboard, Categorías y Productos en Chrome del Motorola conectado por USB a producción. | Verificado. |
 | D42 | Actualización de listados y gráficos después de crear, editar o eliminar registros. | La salida #21 actualizó existencias, indicadores, actividad e historial. En el teléfono se comprobó el producto #16 recién creado, el cambio de nombre en el listado y la distribución al retirarlo. Las pruebas de categorías y productos cubren las confirmaciones y el redibujo tras cada operación. | Verificado con operación real de inventario y pruebas de regresión de catálogo. |
 | D43 | Sincronización bidireccional entre el móvil y la aplicación web. | La categoría temporal #9 creada desde el Motorola apareció con el mismo ID en el selector de Breeze. El producto temporal #16 creado desde Breeze apareció con el mismo ID en Flet del Motorola. La edición desde Flet se reflejó en Breeze. | Verificado en el Moto G9 Plus mediante Chrome y USB. |
-| D44 | Proyecto Flet completo, con la estructura prescrita, en GitHub. | El código, las pruebas y los documentos están en `mobile/`. La ficha enumera el alcance de publicación. | Parcial. Pendiente publicar la versión móvil en GitHub. |
+| D44 | Proyecto Flet completo, con la estructura prescrita, en GitHub. | El código, las pruebas y los documentos de `mobile/` están en GitHub desde `d60a489`. | Verificado en `main`. |
 | D45 | Archivo requirements.txt con dependencias. | Dependencias directas de ejecución fijadas en 1.1.4. La auditoría ejecutó `pip check`: sin dependencias rotas. El README identifica los extras de escritorio y navegador. | Verificado. |
 | D46 | README de instalación, URL y ejecución. | [README móvil](../README.md). | Verificado localmente. |
 | D47 | .gitignore apropiado y publicación sin tokens ni credenciales. | Git excluye entornos, bytecode, almacenamiento de Flet, archivos de entorno, credenciales y llaves. Se revisaron las coincidencias del escaneo de los candidatos. | Verificado para el conjunto revisado. |
-| D48 | Commits en español. | La ficha contiene la propuesta de mensaje en español. | Pendiente del commit de publicación. |
-| D49 | Video con presentación del estudiante y demostración completa con ambos roles. | El guion cubre los siete módulos, ambos roles y el uso de la API. Las ejecuciones Windows y la evidencia de Chrome se distinguen. | Parcial. Pendiente grabar y revisar el video. |
-| D50 | Video con sincronización móvil–web, errores controlados y recorrido por el código. | Se obtuvieron los IDs en ambas direcciones desde el Motorola y sus capturas. El guion separa el fallo inducido de conexión del rechazo real de Laravel. | Parcial. Falta grabar y revisar el video. |
-| D51 | PowerPoint con propósito, objetivos, problema, tecnologías, arquitectura, capturas y conclusiones. | Presentación revisada con capturas del diseño definitivo de Flet Windows, en claro y oscuro, usando `DEMO-AE090D`. | Verificado como material local. |
-| D52 | Enlaces de GitHub, video y PowerPoint para la entrega. | La ficha reúne el repositorio, el archivo PowerPoint y el espacio de entrega del video. | Pendiente de publicar la app, grabar y completar Q10. |
+| D48 | Commits en español. | El commit `d60a489` lleva el mensaje «Completar aplicación móvil y entregables de Desempeño». | Verificado. |
+| D49 | Video con presentación del estudiante y demostración completa con ambos roles. | El estudiante confirmó la grabación. El [video final](https://share.vidyard.com/watch/5mRv4wFYxeUuhqXva3iPif) respondió `200`. La auditoría técnica verificó los módulos y los roles. | Parcial. La cobertura audiovisual de la presentación y de ambos roles queda por confirmar. |
+| D50 | Video con sincronización móvil–web, errores controlados y recorrido por el código. | La auditoría técnica verificó ambas direcciones desde el Motorola y los errores controlados. El video final está disponible. | Parcial. La inclusión de esas demostraciones y el recorrido de código en el video queda por confirmar. |
+| D51 | PowerPoint con propósito, objetivos, problema, tecnologías, arquitectura, capturas y conclusiones. | Presentación revisada con capturas del diseño definitivo de Flet Windows, en claro y oscuro, usando `DEMO-AE090D`. | Verificado en GitHub. |
+| D52 | Enlaces de GitHub, video y PowerPoint para la entrega. | La [ficha de entrega](ENTREGA_DESEMPENO.md) reúne el repositorio, el video final accesible y el PowerPoint final. | Verificado para la disponibilidad de enlaces. Envío en Q10 pendiente de confirmación. |
 
 ## Siete módulos funcionales
 

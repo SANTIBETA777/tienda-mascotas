@@ -4,10 +4,10 @@
 |---|---|
 | Código fuente | [Repositorio público](https://github.com/SANTIBETA777/tienda-mascotas) |
 | Aplicación web en producción | [Tienda de Mascotas](https://tienda-mascotas-santibeta.alwaysdata.net) |
-| API REST v1 con HTTPS | [URL base de la API](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) · [Rutas y roles](../README.md#api) · [Estado de la aplicación](https://tienda-mascotas-santibeta.alwaysdata.net/ready) |
+| API REST v1 con HTTPS | [Prefijo de la API REST](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) · [Rutas y roles](../README.md#api) · [Estado de la aplicación](https://tienda-mascotas-santibeta.alwaysdata.net/ready) |
 | Scramble en producción | [Interfaz](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) |
 | OpenAPI JSON | [Especificación OpenAPI](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json) |
-| Video explicativo | [Ver video en Vidyard](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) · [Guion](GUION_VIDEO_CONOCIMIENTO.md) |
+| Video explicativo | [Ver video en Vidyard](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) |
 | Presentación PowerPoint | [Descargar presentación final](Tienda_Mascotas_Presentacion_Final.pptx?raw=true) |
 | Evidencias y estado | [Matriz de control](CONTROL_CONOCIMIENTO.md) |
 | Colecciones | `bruno/`, `bruno-humo/` y `insomnia/` |
@@ -33,5 +33,7 @@ El límite general ya está [verificado en Alwaysdata](RESULTADOS_PRUEBAS.md#lí
 
 ## Entrega al docente
 
-1. Comparte el [README con los entregables](../README.md#entregables--instrumento-conocimiento). El docente puede abrir el repositorio público y descargar la presentación sin invitación.
+El video de Conocimiento y la presentación final están disponibles en los enlaces de esta ficha. Consulta los [entregables de Desempeño](../mobile/docs/ENTREGA_DESEMPENO.md) para el video y la presentación móvil. El envío de los accesos en Q10 queda pendiente de confirmación.
+
+1. Comparte el [README con los entregables](../README.md#producción-y-entregables). El docente puede abrir el repositorio público y descargar la presentación sin invitación.
 2. Comparte las credenciales de evaluación de administrador y empleado de forma privada en Q10.

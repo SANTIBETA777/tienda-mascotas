@@ -2,7 +2,7 @@
 
 Fuente: instrumento original **Conocimiento — Fundamentos de Aplicaciones Móviles**, del docente James Mosquera Rentería, archivo `1.Conocimiento (2).docx`. Las filas obligatorias agrupan las cláusulas del instrumento y sus entregables. Solo las filas **Verificado** cuentan para el indicador interno. El instrumento no asigna pesos ni porcentajes. La última sección recoge mejoras fuera del cálculo.
 
-**Cierre de la verificación.** El README reúne el video y la presentación final. El control registra 22 de 23 grupos verificados y uno parcial. Las credenciales de evaluación están disponibles para entregarlas al docente de forma privada en Q10. La auditoría repitió la suite Laravel en su base aislada, con 118 pruebas aprobadas, una omitida y 2.450 aserciones. Producción respondió por HTTPS con `200` en `/ready`, `401` en `/api/v1/me` y `403` en Scramble sin autorización.
+**Cierre de la verificación.** El README reúne el video y la presentación final. El control registra 22 de 23 grupos verificados y uno parcial por la entrega privada de accesos. El [cierre de Desempeño](../mobile/docs/ENTREGA_DESEMPENO.md) reúne las evidencias de la aplicación Flet publicada. Las credenciales de evaluación están disponibles para entregarlas al docente de forma privada en Q10. La auditoría repitió la suite Laravel en su base aislada, con 118 pruebas aprobadas, una omitida y 2.450 aserciones. Producción respondió por HTTPS con `200` en `/ready`, `401` en `/api/v1/me` y `403` en Scramble sin autorización.
 
 ## Cierre del incidente de acceso
 
@@ -35,7 +35,7 @@ La contraseña nueva funcionó en ambos flujos. Se cerró la sesión web de veri
 | Resend en producción | Verificado | Laravel envió un correo controlado desde Alwaysdata con Resend Free. El estudiante confirmó la recepción en su buzón. Release `resend-01a22f69cf9522ce` activo. [Resultados](RESULTADOS_PRUEBAS.md). | — |
 | Repositorio GitHub, README, commits en español y enlace de entrega | Verificado | Rama `main` disponible en el [repositorio público](https://github.com/SANTIBETA777/tienda-mascotas). El docente puede consultar el historial, la sección [API del README](../README.md) y las colecciones sin invitación. La revisión previa comprobó los archivos y las plantillas. | Compartir el enlace. |
 | Entregar URL de API, Scramble y acceso de evaluación por rol | Parcial | URLs en la [ficha de entrega](ENTREGA_CONOCIMIENTO.md), accesos de ambos roles comprobados y credenciales listas para el docente. | Entregar las credenciales de evaluación de forma privada en Q10. |
-| Video explicativo y enlace | Verificado | El estudiante confirmó la grabación. El enlace de Vidyard figura en el README y devolvió `200`. [Video explicativo](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) · [Guion de 10 a 15 minutos](GUION_VIDEO_CONOCIMIENTO.md) | — |
+| Video explicativo y enlace | Verificado | El estudiante confirmó la grabación. El enlace de Vidyard figura en el README y respondió `200` en el cierre documental. [Video explicativo](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) | — |
 | Presentación y enlace | Verificado | Archivo final en `docs/` incorporado a la ficha y al README. [Descargar presentación final](Tienda_Mascotas_Presentacion_Final.pptx?raw=true) | — |
 
 ## Mejoras opcionales

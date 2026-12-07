@@ -1,68 +1,55 @@
 # Tienda de Mascotas móvil
 
-Aplicación Flet del instrumento Desempeño. Consume la API REST v1 del
-proyecto Laravel para trabajar con los mismos registros que la interfaz web.
+Aplicación Flet del instrumento Desempeño. Ofrece catálogo, inventario, historial y Dashboard sobre la API REST v1 que también utiliza el proyecto Laravel. Comparte usuarios y datos con Breeze.
 
 ## Entorno local
 
-Se utiliza Python 3.13.5 de 64 bits y Flet 1.1.4. Las dependencias directas de
-ejecución están en `requirements.txt`. Los extras `cli` y `desktop` de Flet
-1.1.4 se usan para ejecutar la aplicación durante el desarrollo en Windows.
-
-Desde `mobile/` en PowerShell, usa el entorno existente o créalo si todavía
-no existe. Sustituye la ruta del intérprete si Python 3.13.5 está instalado
-en otro lugar.
+El entorno comprobado usa Python 3.13.5 de 64 bits y Flet 1.1.4. [`requirements.txt`](requirements.txt) fija `flet`, `flet-charts` y `flet-secure-storage` en 1.1.4. Crea el entorno virtual desde `mobile/` con ese intérprete.
 
 ```powershell
-$pythonFlet = "$env:APPDATA\uv\python\cpython-3.13.5-windows-x86_64-none\python.exe"
-if (-not (Test-Path -LiteralPath .\.venv\Scripts\python.exe)) {
-    & $pythonFlet -m venv .\.venv
-}
-& .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m pip install "flet[cli,desktop]==1.1.4"
-python -m pip check
+python -m venv .venv
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+& .\.venv\Scripts\python.exe -m pip install "flet[desktop,web]==1.1.4"
+& .\.venv\Scripts\python.exe -m pip check
 ```
 
-Para iniciar la ventana, usa la CLI del entorno virtual desde `mobile/`.
-
-```powershell
-& .\.venv\Scripts\flet.exe run main.py
-```
-
-En el primer arranque, Flet puede descargar su cliente gráfico de escritorio
-si aún no está en la caché local.
+El extra `desktop` se utiliza para Windows y `web` para servir Flet en Chrome del Motorola. El cliente de escritorio puede descargarse al iniciar por primera vez.
 
 ## Configuración de la API
 
-`API_BASE_URL` en `config.py` define la URL base de producción. La primera
-apertura sin sesión muestra el formulario. Si hay un token guardado, la
-aplicación verifica su vigencia con `GET /me` antes de mostrar el dashboard.
+[`config.py`](config.py) define `API_BASE_URL` con el [prefijo de producción](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1). La sesión guardada se valida con `GET /me` al iniciar.
 
-## Probar en Chrome del Motorola por USB
+## Ejecución simultánea en Windows y el Motorola
 
-Conecta el teléfono, desbloquéalo y acepta la depuración USB si Android la
-solicita. Desde `mobile/` en PowerShell, usa ADB del SDK de Android y el
-entorno virtual de Flet. Si preparas un entorno nuevo, añade el soporte web
-con `python -m pip install "flet[web]==1.1.4"`.
+Usa dos procesos Python independientes con directorio de trabajo `mobile/`. La ejecución directa mantiene cada cliente en su propio proceso durante la demostración. Conserva cada terminal abierta mientras uses su aplicación.
+
+**Escritorio, desde una terminal nueva sin las variables del servidor web.**
 
 ```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" reverse tcp:8560 tcp:8560
-$env:PYTHONIOENCODING = 'utf-8'
-& .\.venv\Scripts\flet.exe run --android --host 127.0.0.1 --port 8560 main.py
+& .\.venv\Scripts\python.exe -B main.py
 ```
 
-Abre `http://127.0.0.1:8560/mobile/main.py/` en Chrome del teléfono.
-Python se ejecuta en el computador y Chrome muestra la aplicación por USB.
-Al terminar, cierra la sesión de evaluación, detén Flet con Ctrl+C y retira
-el reenvío con `adb reverse --remove tcp:8560` usando el mismo ADB del SDK.
+**Motorola Moto G9 Plus, desde otra terminal.** Conecta el teléfono por USB, desbloquéalo y autoriza la depuración si Android la solicita. Usa el ADB del SDK de Android que ya esté instalado.
 
-En Chrome del Moto G9 Plus con Android 11 se verificaron el acceso de
-administrador, los temas claro y oscuro, la sincronización con Breeze y la
-restauración del Dashboard después de cerrar Chrome completamente. Al
-cerrar sesión, Flet mostró el formulario de acceso tras la confirmación del
-servidor. La [matriz](docs/MATRIZ_DESEMPENO.md) registra los IDs de prueba.
-El instrumento solicita repositorio, video y presentación.
+```powershell
+$adbMoto = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adbMoto devices -l
+& $adbMoto reverse tcp:8560 tcp:8560
+$env:FLET_FORCE_WEB_SERVER = 'true'
+$env:FLET_SERVER_IP = '127.0.0.1'
+$env:FLET_SERVER_PORT = '8560'
+$env:FLET_WEB_APP_PATH = 'mobile/main.py'
+& .\.venv\Scripts\python.exe -B main.py
+```
+
+Abre `http://127.0.0.1:8560/mobile/main.py/` en Chrome del teléfono. También puedes abrirlo desde una tercera terminal de Windows.
+
+```powershell
+$adbMoto = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adbMoto shell am start -a android.intent.action.VIEW -d 'http://127.0.0.1:8560/mobile/main.py/' -p com.android.chrome
+```
+
+Se comprobó esta ejecución con Windows y Chrome del Moto G9 Plus físico al mismo tiempo. La prueba de Chrome cubrió ambos temas, sincronización con Breeze, reapertura de Chrome y cierre de sesión. Scrcpy es opcional y se usó para visualizar y controlar el teléfono durante la grabación. Para quitar el reenvío al terminar, usa `adb reverse --remove tcp:8560` con el mismo ADB del SDK.
 
 ## Sesión
 
@@ -183,6 +170,6 @@ controlados y la actualización de listas y gráficos.
 ## Entrega de Desempeño
 
 - [Matriz de cumplimiento D01–D52](docs/MATRIZ_DESEMPENO.md)
-- [Guion de video](docs/GUION_VIDEO_DESEMPENO.md)
-- [Presentación PowerPoint](docs/Presentacion_Desempeno.pptx)
-- [Evidencias y plan de publicación](docs/ENTREGA_DESEMPENO.md)
+- [Video final de Desempeño en Vidyard](https://share.vidyard.com/watch/5mRv4wFYxeUuhqXva3iPif)
+- [Descargar presentación PowerPoint](docs/Presentacion_Desempeno.pptx?raw=true)
+- [Evidencias y ficha de entrega](docs/ENTREGA_DESEMPENO.md)
