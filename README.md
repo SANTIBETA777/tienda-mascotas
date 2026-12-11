@@ -15,6 +15,7 @@ La tienda necesita conocer las existencias reales, evitar que una salida deje un
 | Prefijo API REST | [`/api/v1`](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) |
 | Scramble v1 | [Documentación interactiva](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json) |
 | Scramble v2 | [Documentación interactiva](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2.json) |
+| APK de Producto 1.0.0 | [GitHub Release](https://github.com/SANTIBETA777/tienda-mascotas/releases/tag/v1.0.0) · [Descarga directa](https://github.com/SANTIBETA777/tienda-mascotas/releases/download/v1.0.0/tienda-mascotas.apk) |
 | Conocimiento | [Video en Vidyard](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) · [Descargar PowerPoint](docs/Tienda_Mascotas_Presentacion_Final.pptx?raw=true) · [Ficha de entrega](docs/ENTREGA_CONOCIMIENTO.md) |
 | Desempeño | [Video en Vidyard](https://share.vidyard.com/watch/5mRv4wFYxeUuhqXva3iPif) · [Descargar PowerPoint](mobile/docs/Presentacion_Desempeno.pptx?raw=true) · [Ficha de entrega](mobile/docs/ENTREGA_DESEMPENO.md) |
 

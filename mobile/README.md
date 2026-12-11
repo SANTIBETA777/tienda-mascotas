@@ -23,6 +23,8 @@ El extra `desktop` se utiliza para Windows y `web` para servir Flet en Chrome de
 
 El paquete `com.tiendamascotas.app` se probó en un Moto G9 Plus con Android 11. Descarga `tienda-mascotas.apk` en Android y ábrelo desde **Descargas**. Si Android solicita permiso para instalar desde esa fuente, revisa el archivo y confirma la instalación. También puedes conectar el teléfono por USB, habilitar la depuración y ejecutar `adb install -r tienda-mascotas.apk`.
 
+El APK 1.0.0 publicado ocupa 156.326.354 bytes. SHA-256 `93b27a8cc0772382e2e5a33e2ef9d47641a632bd096cf97f7125c632fa980ddc`. [Descargar APK](https://github.com/SANTIBETA777/tienda-mascotas/releases/download/v1.0.0/tienda-mascotas.apk) · [Notas de la versión](https://github.com/SANTIBETA777/tienda-mascotas/releases/tag/v1.0.0)
+
 Para generar el instalable desde el código, activa el entorno virtual y ejecuta `flet build apk` desde `mobile/` con el JDK y el SDK configurados. El artefacto local queda en `mobile/build/apk/`.
 
 ## Consultas sin conexión y sincronización
