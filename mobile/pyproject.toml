@@ -1,0 +1,14 @@
+[project]
+name = "tienda-mascotas"
+version = "1.0.0"
+requires-python = ">=3.13,<3.14"
+
+[tool.flet]
+product = "Tienda de Mascotas"
+
+[tool.flet.app]
+module = "main"
+exclude = ["docs", "tests", ".flet"]
+
+[tool.flet.android]
+bundle_id = "com.tiendamascotas.app"

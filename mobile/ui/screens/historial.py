@@ -6,9 +6,11 @@ from datetime import date, datetime
 
 import flet as ft
 
-from models import Movimiento, Pagina, Producto
+from models import Movimiento, Pagina, Producto, User
+from services.api_client import ApiError, ApiHttpError
 from services.movimientos_service import FiltrosMovimiento, MovimientosService
 from services.productos_service import ProductosService
+from services.reportes_service import FormatoReporte, ReporteError, ReportesService
 from ui.components import FormularioMovimiento, InventoryPanel, opciones_movimiento, opciones_productos, show_field_errors
 from ui.styles import empty_text, form_actions, table_frame
 from validators import validate_rango_fechas
@@ -34,12 +36,16 @@ class HistorialScreen(InventoryPanel):
     def __init__(
         self, page: ft.Page, productos: ProductosService, movimientos: MovimientosService, gestionar: bool,
         handle_session_error: Callable[[Exception], Awaitable[bool]], invalidate: Callable[[], None],
+        *, reportes: ReportesService | None = None, usuario_actual: Callable[[], User | None] | None = None,
     ) -> None:
         super().__init__(page, "Historial", handle_session_error, icon=ft.Icons.HISTORY)
         self._productos = productos
         self._movimientos = movimientos
         self._gestionar = gestionar
         self._invalidate = invalidate
+        self._reportes = reportes
+        self._usuario_actual = usuario_actual
+        self._selector_archivo = ft.FilePicker() if reportes is not None else None
         self._opciones: tuple[Producto, ...] = ()
         self._filters = FiltrosMovimiento()
         self._results: Pagina[Movimiento] = Pagina((), 1, 1)
@@ -76,6 +82,10 @@ class HistorialScreen(InventoryPanel):
             ft.Row(list(self.date_buttons.values()), wrap=True), self._initial_date_error, self.date_error,
             ft.Row([ft.Button("Aplicar filtros", icon=ft.Icons.FILTER_LIST, on_click=self.apply_filters),
                     ft.TextButton("Limpiar filtros", on_click=self.clear_filters)], wrap=True),
+            ft.Row([
+                ft.OutlinedButton("Exportar Excel", icon=ft.Icons.DOWNLOAD, on_click=self.export_excel),
+                ft.OutlinedButton("Exportar PDF", icon=ft.Icons.DOWNLOAD, on_click=self.export_pdf),
+            ], wrap=True, visible=reportes is not None),
             ft.Row([self._prev, self._page_text, self._next], wrap=True),
             self._sort_hint, self._empty, self._table_row,
         ], spacing=10, horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
@@ -130,15 +140,76 @@ class HistorialScreen(InventoryPanel):
         return not errors
 
     async def apply_filters(self, _event: ft.Event | None = None) -> None:
-        if not self._show_dates():
+        if self.busy:
+            return
+        filters = self._selected_filters()
+        if filters is None:
             self._page.update()
             return
-        product = self.producto.value
-        selected = next((item.id for item in self._opciones if str(item.id) == product), None)
-        await self._load_page(1, FiltrosMovimiento(
-            selected, self.tipo.value if self.tipo.value in ("entrada", "salida") else None,
+        await self._load_page(1, filters)
+
+    def _selected_filters(self) -> FiltrosMovimiento | None:
+        fechas_validas = self._show_dates()
+        producto = self.producto.value
+        seleccionado = next((item.id for item in self._opciones if str(item.id) == producto), None)
+        tipo = self.tipo.value
+        producto_valido = seleccionado is not None or producto in ("*", None)
+        tipo_valido = tipo in ("entrada", "salida", "*", None)
+        self.producto.error_text = None if producto_valido else "Selecciona un producto de la lista."
+        self.tipo.error_text = None if tipo_valido else "Selecciona un tipo de movimiento de la lista."
+        if not (fechas_validas and producto_valido and tipo_valido):
+            return None
+        return FiltrosMovimiento(
+            seleccionado, tipo if tipo in ("entrada", "salida") else None,
             self._dates["desde"], self._dates["hasta"],
-        ))
+        )
+
+    async def export_excel(self, _event: ft.Event | None = None) -> None:
+        await self._export("xlsx")
+
+    async def export_pdf(self, _event: ft.Event | None = None) -> None:
+        await self._export("pdf")
+
+    async def _export(self, formato: FormatoReporte) -> None:
+        if self.busy or self._reportes is None or self._selector_archivo is None or self._usuario_actual is None:
+            return
+        self.success.show()
+        self.reset_status()
+        filtros = self._selected_filters()
+        if filtros is None:
+            self._page.update()
+            return
+        usuario = self._usuario_actual()
+        if usuario is None:
+            return
+        producto = next((item.nombre for item in self._opciones if item.id == filtros.producto_id), None)
+        self._start("Preparando reporte…")
+        try:
+            archivo = await self._reportes.exportar(formato, filtros, producto)
+            if usuario is not self._usuario_actual():
+                self.status.show()
+                return
+            self.status.show("Elige dónde guardar el reporte.")
+            self._page.update()
+            ruta = await self._selector_archivo.save_file(
+                file_name=f"inventario-{datetime.now():%Y%m%d-%H%M%S}.{formato}",
+                file_type=ft.FilePickerFileType.CUSTOM, allowed_extensions=[formato], src_bytes=archivo,
+            )
+            if usuario is self._usuario_actual() and ruta:
+                self.success.show("Reporte guardado.")
+            self.status.show()
+        except ApiError as error:
+            reintentar = None if isinstance(error, ApiHttpError) and error.status in (401, 403, 422) else (
+                lambda: self._export(formato)
+            )
+            self.status.show()
+            await self._show_error(error, retry=reintentar, fields=self._filter_fields)
+        except ReporteError as error:
+            self.status.show(str(error), error=True)
+        except (OSError, RuntimeError, ValueError):
+            self.status.show("No se pudo guardar el reporte.", error=True)
+        finally:
+            self._finish()
 
     async def clear_filters(self, _event: ft.Event | None = None) -> None:
         if self.busy:

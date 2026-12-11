@@ -1,6 +1,7 @@
 """Información de sesión y navegación hacia las secciones del proyecto."""
 
 from collections.abc import Awaitable, Callable
+from datetime import datetime
 
 import flet as ft
 
@@ -60,6 +61,7 @@ class DashboardScreen:
         self.theme_button = ft.IconButton(on_click=self.toggle_theme)
         self._show_theme_action()
         self.status = StatusMessage()
+        self.connection = ft.Text(visible=False)
         self.retry = ft.TextButton("Reintentar cierre de sesión", visible=False, on_click=self.retry_logout)
         self.content = ft.Column(horizontal_alignment=ft.CrossAxisAlignment.STRETCH)
         self.drawer = ft.NavigationDrawer(
@@ -85,7 +87,7 @@ class DashboardScreen:
                     ], expand=True, spacing=1),
                     self.theme_button,
                 ], spacing=8), padding=6),
-                self.content, self.status.control, self.retry,
+                self.connection, self.content, self.status.control, self.retry,
             ], spacing=16, horizontal_alignment=ft.CrossAxisAlignment.STRETCH),
             width=CONTENT_WIDTH,
             padding=12,
@@ -95,6 +97,21 @@ class DashboardScreen:
     async def load_initial(self) -> None:
         if self._screens[0] is not None:
             await self._screens[0].load()
+
+    def show_connection(self, online: bool | None, last_sync: str | None, storage_ok: bool) -> None:
+        state = {True: "En línea", False: "Sin conexión", None: "Comprobando conexión"}[online]
+        timestamp = datetime.fromisoformat(last_sync).astimezone().strftime("%d/%m/%Y %H:%M:%S") if last_sync else "Sin sincronizar"
+        copy_status = "" if storage_ok else " · Copia local no disponible"
+        value = f"{state} · Última sincronización: {timestamp}{copy_status}"
+        if self.connection.value != value:
+            self.connection.visible = True
+            self.connection.value = value
+            self._page.update()
+
+    async def refresh_current(self) -> None:
+        screen = self._screens[self._selected]
+        if screen is not None and not screen.busy:
+            await screen.load()
 
     def toggle_theme(self, _event: ft.Event) -> None:
         dark = self._page.theme_mode == ft.ThemeMode.DARK

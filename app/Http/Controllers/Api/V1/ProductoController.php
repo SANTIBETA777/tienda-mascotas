@@ -9,8 +9,8 @@ use App\Http\Requests\UpdateProductoRequest;
 use App\Http\Requests\UpdateProductoStockRequest;
 use App\Http\Resources\ProductoResource;
 use App\Models\Producto;
+use App\Services\CatalogoProductos;
 use App\Services\Inventario;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -19,36 +19,9 @@ class ProductoController extends Controller
 {
     public function __construct(private readonly Inventario $inventario) {}
 
-    public function index(IndexProductoRequest $request): AnonymousResourceCollection
+    public function index(IndexProductoRequest $request, CatalogoProductos $catalogo): AnonymousResourceCollection
     {
-        $query = Producto::query()->with('categoria');
-        $filters = $request->validated();
-
-        if (isset($filters['categoria_id'])) {
-            $query->where('categoria_id', $filters['categoria_id']);
-        }
-
-        if (isset($filters['tipo_mascota'])) {
-            $query->whereHas('categoria', fn (Builder $categoria) => $categoria
-                ->where('tipo_mascota', $filters['tipo_mascota']));
-        }
-
-        if (isset($filters['marca'])) {
-            $query->where('marca', $filters['marca']);
-        }
-
-        $disponible = $request->disponible();
-
-        if ($disponible !== null) {
-            $query->where('stock', $disponible ? '>' : '=', 0);
-        }
-
-        $productos = $query
-            ->orderBy('id')
-            ->paginate($request->perPage(), page: (int) $request->validated('page', 1))
-            ->appends($request->safe()->except('page'));
-
-        return ProductoResource::collection($productos);
+        return ProductoResource::collection($catalogo->paginar($request));
     }
 
     public function store(StoreProductoRequest $request): JsonResponse

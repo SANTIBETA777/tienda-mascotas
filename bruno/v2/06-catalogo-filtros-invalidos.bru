@@ -1,0 +1,26 @@
+meta {
+  name: Catálogo v2 con filtros inválidos
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{base_url}}/api/v2/productos?disponible=quizas&page=0&per_page=0
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Valida disponibilidad y paginación", function () {
+    expect(res.getStatus()).to.equal(422);
+    expect(res.getBody().errors).to.include.keys("disponible", "page", "per_page");
+  });
+}

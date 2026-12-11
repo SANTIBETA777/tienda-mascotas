@@ -1,11 +1,13 @@
 """Operaciones de sesión con Sanctum y almacenamiento nativo seguro."""
 
 import asyncio
+import sqlite3
 
 from flet_secure_storage import SecureStorage
 
 from models import User
-from services.api_client import ApiClient, ApiHttpError, ApiResponseError
+from services.api_client import ApiClient, ApiConnectionError, ApiHttpError, ApiResponseError
+from services.offline import OfflineApiClient
 
 SESSION_KEY = "tienda_mascotas.api_v1.session"
 DEVICE_NAME = "Tienda de Mascotas Flet"
@@ -59,6 +61,8 @@ class AuthService:
         except (SessionStorageError, asyncio.CancelledError):
             self._client.clear_token()
             raise
+        if isinstance(self._client, OfflineApiClient):
+            await self._client.bind(user)
         return user
 
     async def restore_session(self) -> User | None:
@@ -70,7 +74,17 @@ class AuthService:
             self._client.set_token(token)
         except (TypeError, ValueError):
             raise ApiHttpError(401, None) from None
-        return await self.me()
+        try:
+            user = await self.me()
+        except ApiConnectionError:
+            if isinstance(self._client, OfflineApiClient):
+                cached_user = await self._client.bind(None, offline=True)
+                if cached_user is not None:
+                    return cached_user
+            raise
+        if isinstance(self._client, OfflineApiClient):
+            await self._client.bind(user)
+        return user
 
     async def me(self) -> User:
         response = await self._client.request("GET", "me")
@@ -83,9 +97,15 @@ class AuthService:
         if response.status != 204:
             raise ApiResponseError(response.status)
 
-    async def clear_session(self) -> None:
-        self._client.clear_token()
-        await self._storage_operation(self._storage.remove, SESSION_KEY)
+    async def clear_session(self, *, purge: bool = False) -> None:
+        try:
+            if isinstance(self._client, OfflineApiClient):
+                await self._client.forget(purge=purge)
+        except (sqlite3.Error, OSError) as error:
+            raise SessionStorageError("No se pudo limpiar la copia local.") from error
+        finally:
+            self._client.clear_token()
+            await self._storage_operation(self._storage.remove, SESSION_KEY)
 
     @staticmethod
     async def _storage_operation(operation, *args):

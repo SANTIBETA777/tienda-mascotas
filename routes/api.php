@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\MovimientoInventarioController;
 use App\Http\Controllers\Api\V1\ProductoController;
 use App\Http\Controllers\Api\V1\RecursosMascotasController;
 use App\Http\Controllers\Api\V1\ResumenController;
+use App\Http\Controllers\Api\V2\ProductoController as ProductoV2Controller;
 use App\Http\Middleware\LogApiRequests;
 use App\Models\Categoria;
 use App\Models\MovimientoInventario;
@@ -58,3 +59,8 @@ Route::prefix('v1')->middleware(LogApiRequests::class)->group(function () {
     Route::get('recursos-mascotas', RecursosMascotasController::class)
         ->middleware(['auth:sanctum', 'throttle:30,1,recursos-mascotas'])->name('recursos-mascotas.index');
 });
+
+Route::get('v2/productos', ProductoV2Controller::class)
+    ->middleware([LogApiRequests::class, 'auth:sanctum', 'throttle:60,1,api-v1-operaciones'])
+    ->can('viewAny', Producto::class)
+    ->name('api.v2.productos.index');

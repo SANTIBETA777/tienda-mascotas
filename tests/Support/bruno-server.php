@@ -19,9 +19,11 @@ if (PHP_SAPI !== 'cli-server' || $request->server('REMOTE_ADDR') !== '127.0.0.1'
 }
 
 $isReadinessCheck = $request->isMethod('GET') && $request->is('__bruno/ready');
+$isApiRequest = $request->is('api/v1/*')
+    || ($request->isMethod('GET') && $request->is('api/v2/productos'));
 $runId = $request->header('X-Bruno-Run', '');
 
-if (! $isReadinessCheck && (! $request->is('api/v1/*') || preg_match('/\A[a-z0-9]{16,40}\z/', $runId) !== 1)) {
+if (! $isReadinessCheck && (! $isApiRequest || preg_match('/\A[a-z0-9]{16,40}\z/', $runId) !== 1)) {
     (new JsonResponse(['message' => 'A Bruno test run is required.'], 400))->send();
 
     return;

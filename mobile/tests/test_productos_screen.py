@@ -17,7 +17,7 @@ from ui.screens.productos import ProductosScreen
 
 def mock_page():
     return SimpleNamespace(
-        controls=[], drawer=None, update=Mock(), show_dialog=Mock(), pop_dialog=Mock(),
+        controls=[], drawer=None, update=Mock(), show_dialog=Mock(), pop_dialog=Mock(return_value=None),
         show_drawer=AsyncMock(), close_drawer=AsyncMock(),
     )
 

@@ -49,6 +49,15 @@ class AppServiceProvider extends ServiceProvider
             && config('auth.demo_registration') === true);
         Gate::define('viewApiDocs', fn (User $user): bool => $user->isAdministrator());
 
+        Scramble::registerApi('v2', [
+            'api_path' => 'api/v2',
+            'info' => [
+                'version' => '2.0.0',
+                'description' => 'Catálogo de productos con paginación v2. Inicia sesión en POST /api/v1/login con email, password y device_name, y envía Authorization: Bearer <token>. La API v1 conserva sus rutas y formato.',
+            ],
+            'ui' => ['title' => 'API REST v2 - Tienda de Mascotas'],
+        ])->expose(ui: 'docs/api/v2', document: 'docs/api/v2.json');
+
         Scramble::configure()
             ->withParametersExtractors(fn (ParametersExtractors $extractors) => $extractors->use(array_map(
                 fn (string $extractor): string => $extractor === ValidateCallParametersExtractor::class

@@ -1,0 +1,37 @@
+meta {
+  name: Login de empleado
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{base_url}}/api/v1/login
+  body: json
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "email": "{{correo_empleado}}",
+    "password": "{{clave_empleado}}",
+    "device_name": "Bruno v2 empleado"
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 200 && res.getBody().user.role === "empleado") {
+    bru.setVar("token_empleado", res.getBody().access_token);
+    bru.setVar("token", res.getBody().access_token);
+  }
+}
+
+tests {
+  test("Devuelve HTTP 200", function () {
+    expect(res.getStatus()).to.equal(200);
+    expect(res.getBody().user.role).to.equal("empleado");
+  });
+}

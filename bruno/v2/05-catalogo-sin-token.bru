@@ -1,0 +1,22 @@
+meta {
+  name: Catálogo v2 sin token
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{base_url}}/api/v2/productos
+  body: none
+  auth: none
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Requiere autenticación", function () {
+    expect(res.getStatus()).to.equal(401);
+    expect(res.getBody()).to.include.keys("message");
+  });
+}

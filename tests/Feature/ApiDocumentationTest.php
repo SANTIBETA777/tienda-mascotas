@@ -19,6 +19,9 @@ class ApiDocumentationTest extends TestCase
         $this->get('/docs/api')
             ->assertOk()
             ->assertSee('API REST - Tienda de Mascotas');
+        $this->get('/docs/api/v2')
+            ->assertOk()
+            ->assertSee('API REST v2 - Tienda de Mascotas');
     }
 
     public function test_production_guests_cannot_view_the_documentation_or_specification(): void
@@ -27,6 +30,8 @@ class ApiDocumentationTest extends TestCase
 
         $this->get('/docs/api')->assertForbidden();
         $this->getJson('/docs/api.json')->assertForbidden();
+        $this->get('/docs/api/v2')->assertForbidden();
+        $this->getJson('/docs/api/v2.json')->assertForbidden();
     }
 
     public function test_only_administrators_can_use_breeze_sessions_to_view_docs_in_production(): void
@@ -36,10 +41,57 @@ class ApiDocumentationTest extends TestCase
         $this->actingAs(User::factory()->create(), 'web');
         $this->get('/docs/api')->assertForbidden();
         $this->getJson('/docs/api.json')->assertForbidden();
+        $this->get('/docs/api/v2')->assertForbidden();
+        $this->getJson('/docs/api/v2.json')->assertForbidden();
 
         $this->actingAs(User::factory()->administrator()->create(), 'web');
         $this->get('/docs/api')->assertOk();
         $this->getJson('/docs/api.json')->assertOk();
+        $this->get('/docs/api/v2')->assertOk();
+        $this->getJson('/docs/api/v2.json')->assertOk();
+    }
+
+    public function test_v2_openapi_only_documents_the_new_catalog_contract(): void
+    {
+        $v1 = $this->specification();
+        $v2 = $this->getJson('/docs/api/v2.json')->assertOk()->json();
+
+        $this->assertMatchesRegularExpression('/^3\.1\.\d+$/', $v2['openapi']);
+        $this->assertSame('2.0.0', $v2['info']['version']);
+        $this->assertStringEndsWith('/api/v2', $v2['servers'][0]['url']);
+        $this->assertSame(['/productos'], array_keys($v2['paths']));
+        $this->assertSame(['get'], array_keys($v2['paths']['/productos']));
+        $operation = $v2['paths']['/productos']['get'];
+        $this->assertNotEmpty($operation['summary']);
+        $this->assertStringContainsString('/api/v1/login', $operation['description']);
+
+        $scheme = array_key_first($v2['components']['securitySchemes']);
+        $this->assertSame('bearer', $v2['components']['securitySchemes'][$scheme]['scheme']);
+        $this->assertSame([[$scheme => []]], $operation['security'] ?? $v2['security']);
+        $this->assertEqualsCanonicalizing([200, 401, 403, 422, 429], array_keys($operation['responses']));
+        $this->assertEqualsCanonicalizing(
+            ['categoria_id', 'tipo_mascota', 'marca', 'disponible', 'page', 'per_page'],
+            array_column($operation['parameters'], 'name'),
+        );
+
+        $schema = $this->resolve($v2, $operation['responses'][200]['content']['application/json']['schema']);
+        $this->assertEqualsCanonicalizing(['data', 'paginacion'], array_keys($schema['properties']));
+        $this->assertEqualsCanonicalizing(
+            ['pagina', 'por_pagina', 'ultima_pagina', 'total', 'anterior', 'siguiente'],
+            array_keys($schema['properties']['paginacion']['properties']),
+        );
+        $item = $this->resolve($v2, $schema['properties']['data']['items']);
+        $this->assertEqualsCanonicalizing(
+            array_keys($v1['components']['schemas']['ProductoResource']['properties']),
+            array_keys($item['properties']),
+        );
+        $this->assertSame('string', $item['properties']['precio']['type']);
+
+        array_walk_recursive($v2, function (mixed $value, string|int $key) use ($v2): void {
+            if ($key === '$ref') {
+                $this->assertNotEmpty($this->resolve($v2, ['$ref' => $value]));
+            }
+        });
     }
 
     public function test_openapi_matches_the_explicit_api_routes_and_security(): void

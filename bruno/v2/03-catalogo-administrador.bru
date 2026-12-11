@@ -1,0 +1,58 @@
+meta {
+  name: Catálogo v2 como administrador y comparación con v1
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{base_url}}/api/v2/productos?per_page=2
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_admin}}
+}
+
+headers {
+  Accept: application/json
+}
+
+script:post-response {
+  bru.deleteVar("catalogo_v1");
+  if (res.getStatus() === 200) {
+    const v1 = await bru.sendRequest({
+      method: "GET",
+      url: bru.getEnvVar("base_url") + "/api/v1/productos?per_page=2",
+      headers: {
+        Accept: "application/json",
+        Authorization: "Bearer " + bru.getVar("token_admin"),
+        "X-Bruno-Run": bru.getVar("bruno_run_id")
+      }
+    });
+    bru.setVar("catalogo_v1", { status: v1.status, data: v1.data });
+  }
+}
+
+tests {
+  test("Los productos coinciden y el contrato de paginación cambia", function () {
+    expect(res.getStatus()).to.equal(200);
+    const v2 = res.getBody();
+    const v1 = bru.getVar("catalogo_v1");
+    expect(v1.status).to.equal(200);
+    expect(v1.data).to.have.keys("data", "links", "meta");
+    expect(v2).to.have.keys("data", "paginacion");
+    expect(v2.data).to.deep.equal(v1.data.data);
+    const { meta, links } = v1.data;
+    const pageV2 = url => url === null ? null : url.replace("/api/v1/", "/api/v2/");
+    expect(v2.paginacion).to.deep.equal({
+      pagina: meta.current_page,
+      por_pagina: meta.per_page,
+      ultima_pagina: meta.last_page,
+      total: meta.total,
+      anterior: pageV2(links.prev),
+      siguiente: pageV2(links.next)
+    });
+    bru.deleteVar("catalogo_v1");
+  });
+}

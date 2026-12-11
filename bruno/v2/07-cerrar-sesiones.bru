@@ -1,0 +1,56 @@
+meta {
+  name: Cerrar sesiones de empleado y administrador
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{base_url}}/api/v1/logout
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+script:pre-request {
+  if (!bru.getVar("token_empleado")) {
+    throw new Error("Ejecuta Login de empleado en esta colección antes de cerrar sesión.");
+  }
+}
+
+script:post-response {
+  if (bru.getVar("token_admin")) {
+    const logout = await bru.sendRequest({
+      method: "POST",
+      url: bru.getEnvVar("base_url") + "/api/v1/logout",
+      headers: {
+        Accept: "application/json",
+        Authorization: "Bearer " + bru.getVar("token_admin"),
+        "X-Bruno-Run": bru.getVar("bruno_run_id"),
+        "X-Bruno-Finish": "1"
+      }
+    });
+    bru.setVar("logout_admin_status", logout.status);
+    bru.deleteVar("token_admin");
+  }
+  if (res.getStatus() === 204) {
+    bru.deleteVar("token_empleado");
+    bru.deleteVar("token");
+  }
+}
+
+tests {
+  test("Devuelve HTTP 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+  test("El cierre del administrador devuelve HTTP 204", function () {
+    expect(bru.getVar("logout_admin_status")).to.equal(204);
+    bru.deleteVar("logout_admin_status");
+  });
+}

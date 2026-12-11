@@ -1,0 +1,38 @@
+meta {
+  name: Catálogo v2 filtrado como empleado
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{base_url}}/api/v2/productos?tipo_mascota=Perro&marca=Purina&disponible=1&page=2&per_page=2
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token_empleado}}
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("Autoriza al empleado y conserva los filtros en el enlace anterior", function () {
+    expect(res.getStatus()).to.equal(200);
+    const body = res.getBody();
+    expect(body).to.have.keys("data", "paginacion");
+    expect(body.paginacion.pagina).to.equal(2);
+    expect(body.paginacion.por_pagina).to.equal(2);
+    for (const param of ["tipo_mascota=Perro", "marca=Purina", "disponible=1", "page=1", "per_page=2"]) {
+      expect(body.paginacion.anterior).to.include(param);
+    }
+    expect(body.paginacion.anterior).to.include("/api/v2/productos?");
+    for (const producto of body.data) {
+      expect(producto.marca.toLowerCase()).to.equal("purina");
+      expect(producto.categoria.tipo_mascota.toLowerCase()).to.equal("perro");
+      expect(producto.stock).to.be.above(0);
+    }
+  });
+}
