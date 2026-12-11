@@ -15,7 +15,7 @@ La contraseña nueva funcionó en ambos flujos. Se cerró la sesión web de veri
 | Requisito | Estado | Evidencia | Acción para cerrar |
 |---|---|---|---|
 | Escenario asignado del Anexo A | Verificado | Ejercicio 4, Tienda de mascotas, en el documento original `6.practica en clases (2).docx`. Los modelos y la relación 1:N, los filtros de catálogo y la actualización de existencias se contrastaron con el código y las pruebas existentes. [Detalle](RESULTADOS_PRUEBAS.md#auditoría-final-de-conocimiento). | — |
-| Explorar dos APIs públicas y documentar sus peticiones | Verificado | Dog CEO y CATAAS, con casos válidos y de error en [bruno/apis-publicas](../bruno/apis-publicas) y [README](../README.md). | — |
+| Explorar dos APIs públicas y documentar sus peticiones | Verificado | Dog CEO y CATAAS, con casos válidos y de error en [bruno/v1/apis-publicas](../bruno/v1/apis-publicas) y [README](../README.md). | — |
 | Integrar una API externa útil mediante Laravel | Verificado | `RecursosMascotas` utiliza el cliente HTTP, tiempos de espera, reintentos y caché. Laravel expone los recursos en un endpoint propio. | — |
 | Respuesta controlada y registro visible cuando falle un proveedor | Verificado | Una petición HTTP interna al release de Alwaysdata, con fallo simulado de ambos proveedores, devolvió `503` y produjo dos avisos locales. Better Stack aceptó `api.request` con HTTP `202`. El estudiante confirmó `GET api/v1/recursos-mascotas` con estado `503` el 30/11/2026 a las 22:39:17 de Bogotá. | Mostrar la evidencia en el video. |
 | Estructura REST versionada y separación entre web y API | Verificado | `routes/api.php`, controladores `Api/V1`, Form Requests, API Resources y policies en el repositorio. | — |

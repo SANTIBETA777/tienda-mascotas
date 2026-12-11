@@ -1,6 +1,6 @@
 # Tienda de Mascotas móvil
 
-Aplicación Flet del instrumento Desempeño. Ofrece catálogo, inventario, historial y Dashboard sobre la API REST v1 que también utiliza el proyecto Laravel. Comparte usuarios y datos con Breeze.
+Aplicación Flet de Desempeño y Producto. Ofrece catálogo, inventario, historial y Dashboard sobre la API REST v1 que también utiliza el proyecto Laravel. Comparte usuarios y datos con Breeze. En Android permite consultar lecturas guardadas en SQLite y exportar reportes Excel y PDF.
 
 ## Entorno local
 
@@ -18,6 +18,18 @@ El extra `desktop` se utiliza para Windows y `web` para servir Flet en Chrome de
 ## Configuración de la API
 
 [`config.py`](config.py) define `API_BASE_URL` con el [prefijo de producción](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1). La sesión guardada se valida con `GET /me` al iniciar.
+
+## Instalar en Android
+
+El paquete `com.tiendamascotas.app` se probó en un Moto G9 Plus con Android 11. Descarga `tienda-mascotas.apk` en Android y ábrelo desde **Descargas**. Si Android solicita permiso para instalar desde esa fuente, revisa el archivo y confirma la instalación. También puedes conectar el teléfono por USB, habilitar la depuración y ejecutar `adb install -r tienda-mascotas.apk`.
+
+Para generar el instalable desde el código, activa el entorno virtual y ejecuta `flet build apk` desde `mobile/` con el JDK y el SDK configurados. El artefacto local queda en `mobile/build/apk/`.
+
+## Consultas sin conexión y sincronización
+
+Inicia sesión con conexión y abre las pantallas y filtros que quieras consultar más tarde. SQLite guarda las respuestas válidas por cuenta, rol y consulta. En modo avión puedes volver a abrir la aplicación con una sesión previamente validada y consultar la copia guardada. El tablero indica el estado de red y la hora de la última sincronización. Una consulta nueva requiere red si todavía carece de copia.
+
+Al volver la conexión, la app revalida la sesión y actualiza las lecturas guardadas. Si una consulta falla, conserva la última copia válida. Las operaciones de escritura requieren conexión. Los cambios confirmados por la web o el APK se reflejan en el otro cliente al consultar los datos del servidor.
 
 ## Ejecución simultánea en Windows y el Motorola
 
@@ -57,9 +69,11 @@ El inicio de sesión utiliza `POST /login`. Secure Storage guarda solo el
 token. En Windows usa el almacenamiento del cliente de escritorio. La prueba
 en Chrome se evalúa con el almacenamiento del navegador para ese origen. Al cerrar sesión,
 `POST /logout` debe confirmar la revocación antes de descartar la sesión.
-Una respuesta 401 en una sesión autenticada también lleva al login y limpia
-el token. Los errores temporales conservan la sesión guardada y ofrecen
-reintentar. Las credenciales se ingresan directamente en el formulario.
+Al cerrar sesión también se elimina la copia SQLite de esa cuenta. Un `401` muestra el aviso de sesión vencida, borra el token y devuelve al formulario. Si vuelves a autenticar la misma cuenta, la aplicación recupera la pantalla y sus filtros. Cada cuenta tiene su propio contexto. Los errores temporales conservan la sesión guardada y ofrecen reintentar. Las credenciales se ingresan directamente en el formulario.
+
+## Reportes Excel y PDF
+
+En **Historial**, elige un producto, tipo de movimiento o rango de fechas. Usa **Exportar Excel** o **Exportar PDF** y guarda el archivo en **Descargas** con el selector de Android. La exportación requiere conexión para consultar todos los resultados del filtro. Excel incluye las hojas **Indicadores** e **Historial**. El PDF incluye el filtro aplicado, el historial y los indicadores. Abre el archivo con un visor compatible con el formato.
 
 ## Estructura modular
 

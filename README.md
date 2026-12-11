@@ -1,6 +1,6 @@
 # Tienda de Mascotas
 
-Tienda de Mascotas es un sistema académico de catálogo e inventario desarrollado para los instrumentos **Conocimiento** y **Desempeño** de Fundamentos de Aplicaciones Móviles. Integra una aplicación web Laravel Breeze, una API REST versionada y una aplicación Flet que trabaja con los datos de producción.
+Tienda de Mascotas es un sistema académico de catálogo e inventario desarrollado para los instrumentos **Conocimiento**, **Desempeño** y **Producto** de Fundamentos de Aplicaciones Móviles. Integra una aplicación web Laravel Breeze, una API REST versionada y una aplicación Flet que trabaja con los datos de producción.
 
 ## Problema y objetivo
 
@@ -13,7 +13,8 @@ La tienda necesita conocer las existencias reales, evitar que una salida deje un
 | Repositorio público | [SANTIBETA777/tienda-mascotas](https://github.com/SANTIBETA777/tienda-mascotas) |
 | Web en Alwaysdata | [Tienda de Mascotas](https://tienda-mascotas-santibeta.alwaysdata.net) |
 | Prefijo API REST | [`/api/v1`](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) |
-| Scramble | [Documentación interactiva](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json) |
+| Scramble v1 | [Documentación interactiva](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json) |
+| Scramble v2 | [Documentación interactiva](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2.json) |
 | Conocimiento | [Video en Vidyard](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) · [Descargar PowerPoint](docs/Tienda_Mascotas_Presentacion_Final.pptx?raw=true) · [Ficha de entrega](docs/ENTREGA_CONOCIMIENTO.md) |
 | Desempeño | [Video en Vidyard](https://share.vidyard.com/watch/5mRv4wFYxeUuhqXva3iPif) · [Descargar PowerPoint](mobile/docs/Presentacion_Desempeno.pptx?raw=true) · [Ficha de entrega](mobile/docs/ENTREGA_DESEMPENO.md) |
 
@@ -36,7 +37,7 @@ El entorno local se comprobó con PHP 8.3, Laravel 13, MySQL 9.1 en WampServer, 
 ```mermaid
 flowchart LR
     Web["Chrome / Breeze"] -->|"Sesión web"| Laravel["Laravel"]
-    Flet["Flet Windows / Chrome en Motorola"] -->|"HTTPS, JSON y Bearer"| API["API REST v1 / Sanctum"]
+    Flet["Flet Android, Windows y Chrome"] -->|"HTTPS, JSON y Bearer"| API["API REST v1 / Sanctum"]
     API --> Laravel
     Laravel -->|"Eloquent y transacciones"| DB[("MySQL / MariaDB")]
     Laravel -->|"HTTP, reintentos y caché"| Ext["Dog CEO y CATAAS"]
@@ -102,6 +103,16 @@ python -m venv .venv
 
 La [guía móvil](mobile/README.md) describe cómo mantener el escritorio y Chrome del Motorola abiertos en procesos Python independientes, con ADB reverse para USB.
 
+### Android y funcionamiento sin conexión
+
+Para construir el APK con el JDK y el SDK de Android configurados, ejecuta `flet build apk` desde `mobile/` con el entorno virtual activo. Flet deja el instalable en `mobile/build/apk/`. Con la depuración USB habilitada, instala el archivo con `adb install -r <ruta-al-apk>` y abre **Tienda de Mascotas** en el teléfono.
+
+Con conexión, inicia sesión y visita las pantallas que vas a consultar sin red. La aplicación conserva en SQLite las lecturas ya realizadas de esa cuenta. En modo avión se muestran los datos guardados y la hora de la última sincronización. Las operaciones que modifican datos requieren conexión. Al recuperar la red, la aplicación revalida las lecturas anteriores. Cuando el servidor rechaza un token vencido, vuelve al formulario de inicio de sesión.
+
+El APK se probó en un Moto G9 Plus con Android 11. La prueba bidireccional creó un producto temporal en la web y leyó el mismo ID en Android. El cambio de marca desde el APK apareció en la web antes de retirar el registro temporal.
+
+Desde **Historial**, selecciona el producto, tipo de movimiento o rango de fechas y usa **Exportar Excel** o **Exportar PDF**. Ambos formatos reúnen los movimientos filtrados e indicadores. La [guía móvil](mobile/README.md) detalla el almacenamiento local, la recuperación de pantalla y la exportación. Los resultados de Producto se registran en la [matriz de cumplimiento](docs/MATRIZ_PRODUCTO.md).
+
 ## API
 
 La URL base local es `http://127.0.0.1:8000/api/v1`. En producción usa `https://tienda-mascotas-santibeta.alwaysdata.net/api/v1`. Define `base_url` como el origen de Laravel, sin `/api/v1`, cuando uses la colección Bruno o las variables de esta guía.
@@ -159,6 +170,22 @@ Las rutas de la tabla son relativas a `/api/v1`. **Ambos** significa que pueden 
 - **Inventario.** El movimiento requiere `producto_id`, `tipo`, `cantidad` y `motivo`. El responsable proviene del token. El stock no puede quedar fuera de rango. Los precios y el valor total del inventario se devuelven como cadenas de dos decimales.
 - **Errores.** `401` indica falta de autenticación válida, `403` falta de permiso, `404` registro inexistente, `422` datos o credenciales incorrectos y `429` exceso de solicitudes. `409` cubre conflictos como borrar una categoría con productos o editar el movimiento de un producto eliminado. `503` en recursos externos indica que fallaron ambos proveedores.
 - **Límites.** El inicio de sesión admite cinco solicitudes por minuto por IP. Categorías, productos, inventario y resumen comparten 60 solicitudes por minuto por usuario autenticado. `429` incluye `Retry-After`.
+
+### Versionamiento del catálogo
+
+`GET /api/v2/productos` usa el token Sanctum emitido por `POST /api/v1/login` para administrador y empleado. Acepta `categoria_id`, `tipo_mascota`, `marca`, `disponible`, `page` y `per_page`. Comparte la cuota de 60 solicitudes por minuto por usuario con las operaciones de catálogo e inventario v1. Flet sigue usando `/api/v1`.
+
+| Contrato | v1 | v2 |
+| --- | --- | --- |
+| Registros | `data` con el producto y su categoría | `data` con los mismos campos y tipos |
+| Página y tamaño | `meta.current_page`, `meta.per_page` | `paginacion.pagina`, `paginacion.por_pagina` |
+| Última página y total | `meta.last_page`, `meta.total` | `paginacion.ultima_pagina`, `paginacion.total` |
+| Anterior y siguiente | `links.prev`, `links.next` | `paginacion.anterior`, `paginacion.siguiente`, con URL v2 y los filtros |
+| Otros datos | Enlaces primero y último y metadatos adicionales de Laravel | Paginación con los seis campos de esta tabla |
+
+Scramble mantiene `/docs/api` y `/docs/api.json` para v1. La v2 está desplegada en `/docs/api/v2` y `/docs/api/v2.json`. En producción, las dos especificaciones requieren una sesión web de administrador. La colección [Bruno](bruno/) incluye **API v1** y **API v2**. [Interfaz v2](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2) · [OpenAPI JSON v2](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2.json)
+
+Abre `bruno/` como colección. `v1/` agrupa las peticiones del contrato original. `v2/` incluye el catálogo, los filtros, la comparación de contratos y las comprobaciones de acceso. Define `base_url` con el origen HTTPS y usa un entorno privado para las credenciales y tokens de ambos roles. Las pruebas de escritura deben ejecutarse en el entorno aislado `Pruebas`.
 
 ### APIs públicas
 
