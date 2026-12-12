@@ -3,11 +3,13 @@
 use App\Http\Controllers\ProductoWebController;
 use App\Models\Producto;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+Route::get('/', function (Request $request): RedirectResponse {
+    return redirect()->route($request->user() === null ? 'login' : 'dashboard');
 });
 
 Route::view('/dashboard', 'dashboard')->middleware('auth')->name('dashboard');

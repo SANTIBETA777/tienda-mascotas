@@ -8,11 +8,32 @@ use App\Models\User;
 use Database\Seeders\DemoUsersSeeder;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
+use PHPUnit\Framework\Attributes\TestWith;
 use Tests\TestCase;
 
 class RolesTest extends TestCase
 {
     use DatabaseTransactions;
+
+    public function test_the_home_page_sends_guests_to_the_sign_in_form(): void
+    {
+        $this->get('/')->assertRedirectToRoute('login');
+    }
+
+    #[TestWith([User::ADMINISTRATOR])]
+    #[TestWith([User::EMPLOYEE])]
+    public function test_signed_in_users_reach_the_dashboard_from_home(string $role): void
+    {
+        $user = User::factory()->create(['role' => $role]);
+
+        $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertRedirect('/dashboard');
+
+        $this->assertAuthenticatedAs($user, 'web');
+        $this->get('/')->assertRedirectToRoute('dashboard');
+    }
 
     public function test_breeze_serves_registration_and_login_and_shares_the_mobile_user(): void
     {
@@ -32,7 +53,7 @@ class RolesTest extends TestCase
         $this->assertAuthenticatedAs($user, 'web');
         $this->assertSame(User::EMPLOYEE, $user->role);
 
-        $this->post('/logout')->assertRedirect('/');
+        $this->post('/logout')->assertRedirectToRoute('login');
         $this->assertGuest('web');
         $this->postJson('/api/v1/login', [
             'email' => $user->email,
