@@ -1,47 +1,35 @@
-<x-guest-layout>
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+<x-guest-layout description="Accede al catálogo y al inventario con tu cuenta.">
+    @if (session('status'))
+        <p class="flet-alert" role="status">{{ session('status') }}</p>
+    @endif
 
-    <form method="POST" action="{{ route('login') }}">
+    <form class="flet-login-form" method="POST" action="{{ route('login') }}">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+        <div class="flet-field flet-field--icon">
+            <label for="email">Correo electrónico</label>
+            <x-flet-icon name="mail" />
+            <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder=" " autocomplete="username" required
+                @error('email') aria-invalid="true" aria-describedby="email-error" @enderror>
+            <x-input-error id="email-error" class="flet-field-errors" :messages="$errors->get('email')" />
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-
-            <x-text-input id="password" class="block mt-1 w-full"
-                            type="password"
-                            name="password"
-                            required autocomplete="current-password" />
-
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        <div class="flet-field flet-field--icon">
+            <label for="password">Contraseña</label>
+            <x-flet-icon name="lock" />
+            <input id="password" type="password" name="password" placeholder=" " autocomplete="current-password" required
+                @error('password') aria-invalid="true" aria-describedby="password-error" @enderror>
+            <x-input-error id="password-error" class="flet-field-errors" :messages="$errors->get('password')" />
         </div>
 
-        <!-- Remember Me -->
-        <div class="block mt-4">
-            <label for="remember_me" class="inline-flex items-center">
-                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
-                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
-            </label>
-        </div>
+        @if (Route::has('password.request'))
+            <a class="flet-button flet-button--text" href="{{ route('password.request') }}">¿Olvidaste tu contraseña?</a>
+        @endif
 
-        <div class="flex items-center justify-end mt-4">
-            @if (Route::has('password.request'))
-                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
-                    {{ __('Forgot your password?') }}
-                </a>
-            @endif
+        <button class="flet-button" type="submit">Iniciar sesión</button>
 
-            <x-primary-button class="ms-3">
-                {{ __('Log in') }}
-            </x-primary-button>
-        </div>
+        <label class="flet-remember" for="remember_me">
+            <input id="remember_me" type="checkbox" name="remember">
+            <span>Recordarme</span>
+        </label>
     </form>
 </x-guest-layout>

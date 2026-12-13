@@ -1,0 +1,212 @@
+:root {
+    color-scheme: light;
+    --flet-primary: #166534;
+    --flet-on-primary: #fff;
+    --flet-accent: #22c55e;
+    --flet-page: #f4f7f5;
+    --flet-surface: #fff;
+    --flet-selected: #dcfce7;
+    --flet-text: #1e293b;
+    --flet-muted: #465c50;
+    --flet-border: #d7e4dc;
+    --flet-error: #b42318;
+    --flet-error-surface: #fee4e2;
+    --flet-hero: #166534;
+    --flet-hero-end: #0a4a2a;
+    --flet-hero-text: #fff;
+    --flet-hero-accent: #dcfce7;
+    --flet-teal: #0b665e;
+    --flet-amber: #854d0e;
+}
+
+:root[data-theme='dark'] {
+    color-scheme: dark;
+    --flet-primary: #4ade80;
+    --flet-on-primary: #102417;
+    --flet-accent: #4ade80;
+    --flet-page: #101914;
+    --flet-surface: #1c2922;
+    --flet-selected: #263b30;
+    --flet-text: #f1f5f9;
+    --flet-muted: #bdcec2;
+    --flet-border: #385044;
+    --flet-error: #ffb4ab;
+    --flet-error-surface: #492624;
+    --flet-hero: #133426;
+    --flet-hero-end: #0c3f29;
+    --flet-hero-text: #f1f5f9;
+    --flet-hero-accent: #bfebd0;
+    --flet-teal: #53d5e9;
+    --flet-amber: #fbbf24;
+}
+
+.flet-web {
+    min-height: 100dvh;
+    margin: 0;
+    background: var(--flet-page);
+    color: var(--flet-text);
+    font: 14px/1.45 Roboto, 'Segoe UI', system-ui, sans-serif;
+}
+.flet-web [hidden] { display: none !important; }
+.flet-web :focus-visible { outline: 2px solid var(--flet-accent); outline-offset: 3px; }
+.flet-web summary { list-style: none; }
+.flet-web summary::-webkit-details-marker { display: none; }
+.flet-icon { display: inline-block; width: 20px; height: 20px; flex: none; vertical-align: middle; }
+.flet-tile { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: var(--flet-selected); color: var(--flet-primary); }
+.flet-tile .flet-icon { width: 53%; height: 53%; }
+.flet-surface { background: var(--flet-surface); border: 1px solid var(--flet-border); border-radius: 20px; padding: 18px; box-shadow: 0 4px 14px rgb(0 0 0 / .07); }
+.flet-heading { display: flex; align-items: center; gap: 12px; margin: 0; font-weight: 600; font-size: 16px; }
+h1.flet-heading { font-size: 24px; }
+h1.flet-heading .flet-tile { width: 44px; height: 44px; }
+.flet-icon-button { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--flet-text); cursor: pointer; }
+.flet-icon-button:hover { background: var(--flet-selected); }
+.flet-sun, [data-theme='dark'] .flet-moon { display: none; }
+[data-theme='dark'] .flet-sun { display: inline-block; }
+.flet-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid transparent; border-radius: 12px; background: var(--flet-primary); color: var(--flet-on-primary); cursor: pointer; font-weight: 600; text-decoration: none; }
+.flet-button:hover { filter: brightness(.93); }
+.flet-button:disabled { opacity: .55; cursor: default; }
+.flet-button--outline { background: transparent; border-color: var(--flet-border); color: var(--flet-primary); }
+.flet-button--text { background: transparent; color: var(--flet-primary); }
+.flet-button--text:hover, .flet-button--outline:hover { background: var(--flet-selected); filter: none; }
+.flet-stack { display: grid; gap: 16px; }
+.flet-alert, .flet-note { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--flet-selected); color: var(--flet-text); }
+.flet-alert--error { background: var(--flet-error-surface); color: var(--flet-error); }
+.flet-muted { color: var(--flet-muted); }
+
+.flet-guest { display: grid; place-items: start center; min-height: 100dvh; padding: 38px 18px; }
+.flet-guest-card { display: grid; gap: 16px; width: min(100%, 460px); }
+.flet-guest-top { position: relative; display: grid; align-content: center; justify-items: center; gap: 6px; padding: 16px 18px; border-radius: 16px; background: var(--flet-selected); color: var(--flet-primary); text-align: center; }
+.flet-guest-top .flet-tile { width: 54px; height: 54px; }
+.flet-guest-top h1 { margin: 0; font-size: 26px; line-height: 1.18; font-weight: 700; }
+.flet-guest-top h1 a { color: inherit; text-decoration: none; }
+.flet-guest-top p { margin: 0; }
+.flet-guest-top .flet-icon-button { position: absolute; top: 8px; right: 6px; width: 36px; height: 36px; color: var(--flet-primary); }
+.flet-login-form { display: grid; gap: 16px; }
+.flet-login-form .flet-button { min-height: 48px; }
+.flet-login-form .flet-field > input { min-height: 48px; }
+.flet-login-form .flet-field > .flet-icon { top: 15px; }
+.flet-login-form .flet-field:has(input:placeholder-shown:not(:focus)) > label { top: 50%; transform: translateY(-50%); font-size: 16px; pointer-events: none; }
+.flet-remember { display: flex; width: fit-content; align-items: center; gap: 8px; color: var(--flet-muted); }
+.flet-remember input { accent-color: var(--flet-primary); }
+
+.flet-field { position: relative; display: grid; align-content: start; min-width: 0; }
+.flet-field > label { position: absolute; z-index: 1; top: 4px; left: 12px; color: var(--flet-muted); font-size: 11px; }
+.flet-field--icon > label { left: 43px; }
+.flet-field > .flet-icon { position: absolute; z-index: 1; top: 18px; left: 13px; color: var(--flet-muted); }
+.flet-field > input, .flet-field > select, .flet-guest-card form:not(.flet-login-form) input:not([type='checkbox']):not([type='hidden']) { width: 100%; min-height: 54px; padding: 17px 12px 5px; border: 1px solid var(--flet-border); border-radius: 12px; background: var(--flet-page); color: var(--flet-text); }
+.flet-field--icon > input { padding-left: 43px; }
+.flet-field > :is(input, select):focus { outline: 1px solid var(--flet-primary); outline-offset: -1px; border-color: var(--flet-primary); }
+.flet-field > :is(input, select)[aria-invalid='true'] { border-color: var(--flet-error); }
+.flet-login-form .flet-field:has(.flet-field-errors) > label { top: 4px; transform: none; font-size: 11px; }
+.flet-field-errors { margin: 4px 0 0; padding: 0 12px; color: var(--flet-error); font-size: 12px; }
+.flet-guest-card form:not(.flet-login-form) > div { margin-bottom: 12px; }
+.flet-guest-card form:not(.flet-login-form) input:not([type='hidden']) { padding-block: 8px; }
+
+.flet-workspace { display: grid; gap: 16px; width: min(100%, 1224px); margin: auto; padding: 12px; }
+.flet-toolbar { display: flex; align-items: center; gap: 8px; padding: 6px; position: relative; z-index: 2; }
+.flet-toolbar-label { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.flet-toolbar-label strong { font-size: 19px; font-weight: 700; line-height: 1.2; }
+.flet-toolbar-label span { color: var(--flet-muted); font-size: 12px; }
+.flet-brand { width: 42px; height: 42px; background: var(--flet-hero); color: var(--flet-hero-text); }
+.flet-drawer-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 3; display: grid; gap: 3px; width: min(300px, calc(100vw - 26px)); padding: 12px; border: 1px solid var(--flet-border); border-radius: 20px; background: var(--flet-surface); box-shadow: 0 12px 34px rgb(0 0 0 / .20); }
+.flet-drawer-heading { display: grid; gap: 3px; padding: 9px 12px 12px; }
+.flet-drawer-heading strong { color: var(--flet-primary); }
+.flet-drawer-heading span { color: var(--flet-muted); }
+.flet-drawer-menu :is(a, button) { display: flex; width: 100%; min-height: 48px; align-items: center; gap: 14px; padding: 8px 12px; border: 0; border-radius: 24px; background: transparent; color: var(--flet-text); cursor: pointer; text-align: left; text-decoration: none; }
+.flet-drawer-menu [aria-current='page'], .flet-drawer-menu :is(a, button):hover { background: var(--flet-selected); color: var(--flet-primary); }
+.flet-workspace-main { min-width: 0; display: grid; gap: 14px; }
+
+.flet-welcome { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; gap: 11px; min-height: 83px; padding: 14px; border: 1px solid color-mix(in srgb, var(--flet-hero-accent) 28%, transparent); border-radius: 20px; background: linear-gradient(90deg, var(--flet-hero), var(--flet-hero-end)); color: var(--flet-hero-text); }
+.flet-welcome .flet-tile { width: 54px; height: 54px; background: color-mix(in srgb, var(--flet-hero-accent) 14%, transparent); color: var(--flet-hero-accent); }
+.flet-welcome-copy { display: grid; gap: 4px; border-left: 1px solid color-mix(in srgb, var(--flet-hero-accent) 40%, transparent); padding-left: 11px; }
+.flet-welcome h1 { margin: 0; line-height: 1.2; font-size: 22px; font-weight: 700; }
+.flet-welcome p { margin: 0; color: var(--flet-hero-accent); }
+.flet-welcome .flet-paw { position: absolute; z-index: -1; right: 16px; bottom: -22px; width: 105px; height: 105px; color: var(--flet-hero-accent); opacity: .15; }
+.flet-welcome .flet-paw--secondary { right: 120px; top: 8px; width: 56px; height: 56px; opacity: .12; }
+.flet-role { display: inline-flex; width: fit-content; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid color-mix(in srgb, var(--flet-hero-accent) 35%, transparent); border-radius: 20px; background: color-mix(in srgb, var(--flet-hero-text) 12%, transparent); color: var(--flet-hero-text); font-size: 12px; font-weight: 600; }
+.flet-role .flet-icon { width: 15px; height: 15px; }
+.flet-session-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.flet-session-meta p { overflow-wrap: anywhere; font-size: 12px; }
+.flet-panel { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.flet-shortcuts, .flet-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr)); gap: 12px; }
+.flet-shortcuts a, .flet-metric { display: flex; gap: 10px; align-items: center; min-height: 68px; padding: 12px; border: 1px solid var(--flet-border); border-radius: 14px; background: var(--flet-page); color: var(--flet-text); }
+.flet-shortcuts a { text-decoration: none; }
+.flet-shortcuts a:hover { border-color: var(--flet-primary); }
+.flet-metric > div { display: grid; }
+.flet-metric strong { font-size: 20px; line-height: 1.2; }
+.flet-metric small { color: var(--flet-muted); }
+.flet-dashboard-metrics { grid-template-columns: minmax(0, 1fr); }
+.flet-dashboard-metrics .flet-metric { min-height: 90px; background: var(--flet-surface); border-radius: 20px; }
+.flet-dashboard-metrics .flet-metric > div { min-width: 0; padding-left: 8px; border-left: 1px solid var(--flet-border); }
+.flet-dashboard-metrics .flet-metric small { color: var(--flet-text); font-size: 14px; font-weight: 600; }
+.flet-dashboard-metrics .flet-metric strong { overflow-wrap: anywhere; }
+.flet-dashboard-pair, .flet-categories-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+
+.flet-filter-grid, .flet-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.flet-field--wide { grid-column: 1 / -1; }
+.flet-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.flet-actions--end { justify-content: end; }
+.flet-pagination { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: var(--flet-muted); }
+.flet-table-frame { overflow: auto; border: 1px solid var(--flet-border); border-radius: 12px; }
+.flet-table { width: 100%; min-width: 520px; border-collapse: separate; border-spacing: 0; text-align: left; }
+.flet-table th, .flet-table td { padding: 12px 16px; }
+.flet-table thead th { background: var(--flet-selected); font-weight: 600; }
+.flet-table tbody :is(th, td) { border-top: 1px solid var(--flet-border); }
+.flet-table tbody tr:first-child :is(th, td) { border-top: 0; }
+.flet-table :is(th, td).flet-number { text-align: right; font-variant-numeric: tabular-nums; }
+.flet-table a { color: var(--flet-primary); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.flet-stock-empty { color: var(--flet-amber); }
+.flet-empty { display: flex; align-items: center; gap: 10px; min-height: 72px; padding: 12px; border-radius: 14px; background: var(--flet-page); color: var(--flet-muted); }
+.flet-create { display: grid; gap: 12px; }
+.flet-create > summary { justify-self: start; }
+.flet-create[open] { padding: 12px; border: 1px solid var(--flet-border); border-radius: 14px; }
+.flet-create[open] > summary { margin-bottom: 12px; }
+.flet-create[open] > summary .flet-icon { display: none; }
+.flet-dialog { box-sizing: border-box; width: min(460px, calc(100% - 32px)); margin: auto; padding: 20px 24px; border: 1px solid var(--flet-border); border-radius: 22px; background: var(--flet-surface); color: var(--flet-text); }
+.flet-dialog::backdrop { background: rgb(0 0 0 / .46); }
+.flet-dialog h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+.flet-dialog p { margin: 0; }
+.flet-detail-grid { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; margin: 0; }
+.flet-detail-grid dt { color: var(--flet-muted); }
+.flet-detail-grid dd { min-width: 0; overflow-wrap: anywhere; }
+.flet-chart-layout { display: grid; grid-template-columns: auto 1fr; align-items: center; justify-items: start; gap: 18px; }
+.flet-chart-disk { width: min(186px, 50vw); aspect-ratio: 1; border-radius: 50%; position: relative; }
+.flet-chart-disk::after { content: ''; position: absolute; inset: 35%; border-radius: 50%; background: var(--flet-surface); }
+.flet-chart-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.flet-chart-list li { display: flex; align-items: center; gap: 8px; }
+.flet-chart-list li span { display: inline-block; flex: none; width: 11px; height: 11px; border-radius: 50%; }
+.flet-categories-layout .flet-chart-layout { grid-template-columns: minmax(0, 1fr); }
+.flet-categories-layout .flet-chart-disk { justify-self: center; }
+.flet-row-link { padding-inline: 0; min-height: 32px; text-decoration: underline; text-underline-offset: 2px; }
+.flet-charts-pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 14px; }
+.flet-charts-pair > div { padding: 12px; border: 1px solid var(--flet-border); border-radius: 14px; background: var(--flet-page); }
+.flet-bar-chart { display: flex; align-items: end; justify-content: space-around; gap: 10px; min-width: 0; }
+.flet-bar-group { display: grid; gap: 6px; justify-items: center; color: var(--flet-muted); }
+.flet-bar-pair { height: 112px; display: flex; gap: 5px; align-items: end; }
+.flet-bar { display: block; width: clamp(10px, 2.6vw, 24px); border-radius: 4px 4px 0 0; }
+.flet-bar--entrada { background: var(--flet-primary); }
+.flet-bar--salida { background: var(--flet-amber); }
+.flet-line-chart { width: 100%; max-width: 460px; }
+.flet-line-chart polyline { fill: none; stroke: var(--flet-primary); stroke-width: 2; }
+.flet-line-chart circle { fill: var(--flet-primary); }
+.flet-line-zero { stroke: var(--flet-border); }
+.flet-resource-list { display: grid; gap: 6px; max-height: 320px; overflow: auto; }
+.flet-pet-row { padding: 8px 12px; background: var(--flet-page); border: 1px solid var(--flet-border); border-radius: 12px; }
+.flet-pet-row summary { cursor: pointer; font-weight: 600; }
+.flet-pet-row p { margin: 6px 0 0; }
+
+@media (min-width: 600px) { .flet-dashboard-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 768px) {
+    .flet-dashboard-metrics { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .flet-dashboard-pair:not(.flet-dashboard-pair--full) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+    .flet-filter-grid, .flet-dashboard-metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .flet-categories-layout { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+}
+@media (max-width: 590px) {
+    .flet-filter-grid, .flet-fields, .flet-chart-layout { grid-template-columns: 1fr; }
+    .flet-workspace { padding: 8px; }
+    .flet-workspace-main > .flet-surface { padding: 13px; }
+    .flet-toolbar-label strong { font-size: 17px; }
+}

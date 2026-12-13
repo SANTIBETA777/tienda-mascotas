@@ -28,6 +28,8 @@ return [
 
     'env' => env('APP_ENV', 'production'),
 
+    'web_panel_enabled' => is_file(base_path('.web-panel-enabled')),
+
     /*
     |--------------------------------------------------------------------------
     | Application Debug Mode

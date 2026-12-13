@@ -32,3 +32,7 @@ Route::get('/ready', function (): JsonResponse {
 })->withoutMiddleware('web')->name('health.ready');
 
 require __DIR__.'/auth.php';
+
+if (app()->environment(['local', 'testing']) || config('app.web_panel_enabled')) {
+    require __DIR__.'/frontend.php';
+}
