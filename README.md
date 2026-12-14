@@ -2,24 +2,59 @@
 
 Tienda de Mascotas es un sistema académico de catálogo e inventario desarrollado para los instrumentos **Conocimiento**, **Desempeño** y **Producto** de Fundamentos de Aplicaciones Móviles. Integra una aplicación web Laravel Breeze, una API REST versionada y una aplicación Flet que trabaja con los datos de producción.
 
-## Problema y objetivo
-
-La tienda necesita conocer las existencias reales, evitar que una salida deje un saldo negativo y saber quién realizó cada movimiento. El objetivo es gestionar productos, categorías e inventario desde la web y Flet, con datos compartidos, permisos por rol e indicadores para la operación.
-
-## Producción y entregables
+## Acceso rápido al proyecto
 
 | Recurso | Enlace |
 |---|---|
-| Repositorio público | [SANTIBETA777/tienda-mascotas](https://github.com/SANTIBETA777/tienda-mascotas) |
-| Web en Alwaysdata | [Tienda de Mascotas](https://tienda-mascotas-santibeta.alwaysdata.net) |
-| Prefijo API REST | [`/api/v1`](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) |
-| Scramble v1 | [Documentación interactiva](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json) |
-| Scramble v2 | [Documentación interactiva](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2.json) |
-| APK de Producto 1.0.0 | [GitHub Release](https://github.com/SANTIBETA777/tienda-mascotas/releases/tag/v1.0.0) · [Descarga directa](https://github.com/SANTIBETA777/tienda-mascotas/releases/download/v1.0.0/tienda-mascotas.apk) |
-| Conocimiento | [Video en Vidyard](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) · [Descargar PowerPoint](docs/Tienda_Mascotas_Presentacion_Final.pptx?raw=true) · [Ficha de entrega](docs/ENTREGA_CONOCIMIENTO.md) |
-| Desempeño | [Video en Vidyard](https://share.vidyard.com/watch/5mRv4wFYxeUuhqXva3iPif) · [Descargar PowerPoint](mobile/docs/Presentacion_Desempeno.pptx?raw=true) · [Ficha de entrega](mobile/docs/ENTREGA_DESEMPENO.md) |
+| Aplicación web en producción | [Tienda de Mascotas](https://tienda-mascotas-santibeta.alwaysdata.net/) |
+| Repositorio GitHub | [SANTIBETA777/tienda-mascotas](https://github.com/SANTIBETA777/tienda-mascotas) |
+| Código del backend Laravel | [Modelos, servicios y controladores](app/) · [Rutas](routes/) |
+| Código de la aplicación Flet | [Aplicación móvil](mobile/) |
+| Colección Bruno | [Peticiones v1 y v2](bruno/) |
+| Documentación técnica | [Documentación del proyecto](docs/) · [Ficha de Producto](docs/ENTREGA_PRODUCTO.md) |
+| API REST v1 | [URL base v1](https://tienda-mascotas-santibeta.alwaysdata.net/api/v1) · [Scramble v1](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api.json) |
+| API REST v2 | [URL base v2](https://tienda-mascotas-santibeta.alwaysdata.net/api/v2) · [Scramble v2](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2) · [OpenAPI JSON](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2.json) |
+| GitHub Release 1.0.0 | [Versión publicada](https://github.com/SANTIBETA777/tienda-mascotas/releases/tag/v1.0.0) |
+| Descarga directa del APK | [tienda-mascotas.apk](https://github.com/SANTIBETA777/tienda-mascotas/releases/download/v1.0.0/tienda-mascotas.apk) |
+| PowerPoint de Producto | [Ver archivo en GitHub](https://github.com/SANTIBETA777/tienda-mascotas/blob/main/docs/Presentacion_Producto_Final.pptx) |
+| Descarga del PowerPoint de Producto | [Presentacion_Producto_Final.pptx](https://github.com/SANTIBETA777/tienda-mascotas/raw/main/docs/Presentacion_Producto_Final.pptx) |
+| Video final de Producto | [Ver en Vidyard](https://share.vidyard.com/watch/fSh36woivzsrb28xAS7DAn) |
 
-Acceder a Scramble y OpenAPI JSON en producción requiere una sesión web con rol de administrador. `/api/v1` es el prefijo de los endpoints de la tabla [API](#api). La consulta al prefijo por sí solo responde `404`. Los accesos de evaluación se comparten por el canal privado de Q10.
+`/api/v1` y `/api/v2` son URL base. Usa una [ruta concreta](#api) y un token Bearer para los endpoints protegidos. Scramble y OpenAPI JSON requieren una sesión web con rol de administrador. Los accesos de evaluación se entregan por un canal privado.
+
+## Entregables académicos
+
+### Instrumento 1 — Conocimiento
+
+[Presentación](https://github.com/SANTIBETA777/tienda-mascotas/blob/main/docs/Tienda_Mascotas_Presentacion_Final.pptx) · [Video en Vidyard](https://share.vidyard.com/watch/ybs5cAscMpEGZ7MCZbjYkA) · [Ficha de entrega](docs/ENTREGA_CONOCIMIENTO.md) · [Matriz de control](docs/CONTROL_CONOCIMIENTO.md) · [Pruebas de clientes](docs/PRUEBAS_CLIENTES.md)
+
+### Instrumento 2 — Desempeño
+
+[Presentación](https://github.com/SANTIBETA777/tienda-mascotas/blob/main/mobile/docs/Presentacion_Desempeno.pptx) · [Video en Vidyard](https://share.vidyard.com/watch/5mRv4wFYxeUuhqXva3iPif) · [Ficha de entrega](mobile/docs/ENTREGA_DESEMPENO.md) · [Matriz de Desempeño](mobile/docs/MATRIZ_DESEMPENO.md) · [Documentación de Flet](mobile/README.md)
+
+### Instrumento 3 — Producto
+
+- [Video final](https://share.vidyard.com/watch/fSh36woivzsrb28xAS7DAn) · [PowerPoint en GitHub](https://github.com/SANTIBETA777/tienda-mascotas/blob/main/docs/Presentacion_Producto_Final.pptx) · [Descargar PowerPoint](https://github.com/SANTIBETA777/tienda-mascotas/raw/main/docs/Presentacion_Producto_Final.pptx)
+- [Repositorio](https://github.com/SANTIBETA777/tienda-mascotas) · [Backend](app/) · [Código Flet](mobile/) · [Web](https://tienda-mascotas-santibeta.alwaysdata.net/)
+- [APK 1.0.0](https://github.com/SANTIBETA777/tienda-mascotas/releases/download/v1.0.0/tienda-mascotas.apk) · [GitHub Release](https://github.com/SANTIBETA777/tienda-mascotas/releases/tag/v1.0.0) · [Scramble v1](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api) · [Scramble v2](https://tienda-mascotas-santibeta.alwaysdata.net/docs/api/v2) · [Bruno](bruno/)
+- [Matriz de cumplimiento](docs/MATRIZ_PRODUCTO.md) · [Ficha de entrega técnica](docs/ENTREGA_PRODUCTO.md)
+
+Esta presentación es un material complementario elaborado voluntariamente por el estudiante. Aunque el instrumento de evaluación Producto no exige una presentación en PowerPoint, se incluye para facilitar la comprensión de la arquitectura, las funcionalidades y el funcionamiento de la aplicación desarrollada.
+
+## Instalar Tienda de Mascotas en Android
+
+1. Abre el [enlace de descarga del APK](https://github.com/SANTIBETA777/tienda-mascotas/releases/download/v1.0.0/tienda-mascotas.apk) en un dispositivo Android compatible y descarga el archivo.
+2. Abre el APK y, si Android lo solicita, autoriza a la aplicación que abrió el archivo a instalar desde fuentes desconocidas.
+3. Pulsa **Instalar** y luego **Abrir**.
+4. Con conexión a internet, inicia sesión con las credenciales de evaluación entregadas por privado.
+
+El APK se conecta por HTTPS a la API de producción y comparte la información del servidor con la web. Tras la sincronización, los datos guardados en SQLite pueden consultarse sin conexión. El estudiante confirmó la instalación en dos dispositivos Android.
+
+El profesor puede instalar el APK desde el propio teléfono. Laravel, Python, Flet, Bruno, ADB, scrcpy y el computador del estudiante se usan para desarrollo o demostración. El APK es compatible únicamente con Android.
+
+## Problema y objetivo
+
+La tienda necesita conocer las existencias reales, evitar que una salida deje un saldo negativo y saber quién realizó cada movimiento. El objetivo es gestionar productos, categorías e inventario desde la web y Flet, con datos compartidos, permisos por rol e indicadores para la operación.
 
 ## Funcionalidades
 
@@ -28,7 +63,7 @@ Acceder a Scramble y OpenAPI JSON en producción requiere una sesión web con ro
 - **Historial.** Consulta paginada con filtros por producto, operación y fecha. Flet ofrece un selector de fecha y ordenación de columnas. El administrador puede editar o retirar movimientos según las reglas de inventario.
 - **Dashboard.** Totales de catálogo y existencias, valor del inventario, movimientos recientes, barras de actividad, línea de balance y gráfico de productos por categoría.
 - **Flet.** Inicio y restauración de sesión, navegación por rol, temas claro y oscuro, validación de formularios y estados de carga, error y reintento.
-- **Breeze.** Inicio de sesión web, listado de productos para ambos roles y creación de productos para el administrador.
+- **Interfaz web.** Sesión Breeze y diseño basado en Flet, con catálogo, inventario, historial, temas claro y oscuro y reportes filtrados. El puente web utiliza la sesión, CSRF y las políticas de Laravel.
 - **Recursos de mascotas.** Razas de Dog CEO y metadatos e imágenes de CATAAS servidos por Laravel.
 
 ## Tecnologías y arquitectura
@@ -50,7 +85,7 @@ La sincronización bidireccional se comprobó entre Breeze y Chrome del Moto G9 
 
 | Carpeta | Contenido |
 |---|---|
-| `app/` | Modelos, servicios de inventario, políticas, controladores web y API v1, validación y recursos. |
+| `app/` | Modelos, servicios de inventario, políticas, controladores web y API v1/v2, validación y recursos. |
 | `routes/`, `resources/views/` | Rutas de Laravel y vistas Breeze con Blade. |
 | `database/`, `tests/` | Migraciones, fábricas, datos locales de prueba y suite PHPUnit. |
 | `mobile/` | Aplicación Flet, servicios, pantallas, pruebas y documentación de Desempeño. |
